@@ -64,7 +64,7 @@
     <div class="side-foot"><span id="totalProg"></span><button id="resetBtn" title="Clear all 'understood' ticks">Reset</button></div>
   </aside>
   <main id="main">
-    <div id="top"><button id="menuBtn" aria-label="Menu">☰</button><div class="crumbs" id="crumbs"></div><div class="pager"><button id="prevBtn">← Prev</button> <button id="nextBtn">Next →</button></div></div>
+    <div id="top"><button id="menuBtn" aria-label="Menu">☰</button><div class="crumbs" id="crumbs"></div><div class="pager"><button id="focusBtn" title="One dot point at a time">Focus: on</button> <button id="prevBtn">← Prev</button> <button id="nextBtn">Next →</button></div></div>
     <div id="view"></div>
   </main>
 </div>
@@ -80,7 +80,7 @@
 <script src="js/manifest.js"></script>
 <script>
 (function(){
-  var KEY='hsc-subjects',VER='1797505065';
+  var KEY='hsc-subjects',VER='1797507443';
   var SUBJ=[
    {id:'physics',name:'Physics',color:'var(--phys)',desc:'Modules 5 to 8: Advanced Mechanics, Electromagnetism, The Nature of Light, From the Universe to the Atom.'},
    {id:'chemistry',name:'Chemistry',color:'var(--chem)',desc:'Modules 5 to 8: Equilibrium, Acid/Base Reactions, Organic Chemistry, Applying Chemical Ideas.'},
@@ -97,7 +97,7 @@
     window.HSC_SUBJECTS=chosen;$('homeScr').hidden=true;$('loadMsg').hidden=false;
     var m=HSC_MANIFEST.mods,files=['js/core.js'];
     chosen.forEach(function(s){(m[s]||[]).forEach(function(id){files.push('js/mods/'+s+'/'+id+'.js')});files.push('data/meta-'+s+'.js')});
-    files.push('js/app.js','js/extras.js','js/features.js');
+    files.push('js/app.js','js/extras.js','js/features.js','js/tools.js');
     var p=Promise.resolve();files.forEach(function(f){p=p.then(function(){return load(f)})});
     p.then(function(){
       booted=true;$('app').hidden=false;$('extraUi').hidden=false;$('loadMsg').hidden=true;

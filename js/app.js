@@ -64,7 +64,7 @@
   $('menuBtn').onclick = function(){ document.body.classList.toggle('navopen'); };
 
   /* ---- rendering a dot point card ---- */
-  function section(parent, icon, label){ var s = H.el('div',{'class':'sec'}, parent); H.el('div',{'class':'lbl'}, s, '<i>'+icon+'</i>'+label); return s; }
+  function section(parent, icon, label, cls){ var s = H.el('div',{'class':'sec '+(cls||'')}, parent); H.el('div',{'class':'lbl'}, s, '<i>'+icon+'</i>'+label); return s; }
   var io = ('IntersectionObserver' in window) ? new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ io.unobserve(e.target); initVisual(e.target); } }); }, {rootMargin:'300px'}) : null;
   function initVisual(box){
     var p = byId[box.getAttribute('data-pid')]; if (!p || box._inited) return; box._inited = true;
@@ -83,15 +83,15 @@
     H.el('span',{'class':'num'}, h, (p._topic._i+1)+'.'+(idx+1));
     var hd = H.el('div',{style:{flex:'1'}}, h);
     H.el('h2',null,hd).innerHTML = p.title;
-    if (p.syllabus) H.el('p',{'class':'syl'}, hd).innerHTML = p.syllabus;
+    if (p.syllabus){ var sy = H.el('details',{'class':'sylbox'}, hd); H.el('summary',null,sy,'Syllabus wording'); H.el('p',{'class':'syl'}, sy).innerHTML = p.syllabus; }
     var lab = H.el('label',{'class':'understood'}, h); var cb = H.el('input',{type:'checkbox'}, lab); cb.checked = !!done[p.id]; H.el('span',null,lab,'Mark as understood');
     cb.onchange = function(){ if (cb.checked) done[p.id] = Date.now(); else delete done[p.id]; save(); card.classList.toggle('done', cb.checked); refreshNavState(); };
-    if (p.intuition){ var s1 = section(card,'1','Intuitive breakdown'); H.el('div',{'class':'intuit'}, s1).innerHTML = p.intuition; }
-    if (p.visual){ var s2 = section(card,'2','Interactive visual'); var box = H.el('div',{'class':'vis','data-pid':p.id}, s2); if (io) io.observe(box); else initVisual(box); }
-    if (p.formula){ var s3 = section(card,'3','Formal notation ↔ visual'); H.el('div',{'class':'formula'}, s3).innerHTML = p.formula; }
-    if (p.trap){ var s4 = section(card,'4','HSC exam trap'); H.el('div',{'class':'trap'}, s4).innerHTML = p.trap; }
+    if (p.intuition){ var s1 = section(card,'1','The idea','s-idea'); H.el('div',{'class':'intuit'}, s1).innerHTML = p.intuition; }
+    if (p.visual){ var s2 = section(card,'2','Try it','s-vis'); var box = H.el('div',{'class':'vis','data-pid':p.id}, s2); if (io) io.observe(box); else initVisual(box); }
+    if (p.formula){ var s3 = section(card,'3','The maths','s-math'); H.el('div',{'class':'formula'}, s3).innerHTML = p.formula; }
+    if (p.trap){ var s4 = section(card,'4','Marker trap','s-trap'); H.el('div',{'class':'trap'}, s4).innerHTML = p.trap; }
     if (p.check){
-      var s5 = section(card,'5','Quick check'); var c = p.check;
+      var s5 = section(card,'5','Test yourself','s-check'); var c = p.check;
       var d = H.el('details',{'class':'qc'}, s5);
       H.el('summary',null,d,'Exam-style question <span class="marks">'+(c.marks||'')+' marks</span>');
       var qb = H.el('div',{'class':'qbody'}, d);
@@ -105,6 +105,9 @@
       }
       if (c.visual && typeof c.visual.init==='function'){ var vb = H.el('div',{'class':'vis',style:{marginTop:'10px'}}, sol); var once=false; sd.addEventListener('toggle', function(){ if (sd.open && !once){ once=true; try{ if (c.visual.html) vb.innerHTML=c.visual.html; c.visual.init(vb,H);}catch(e){HSC.reportError(e,vb);} } }); }
     }
+    var ft = H.el('div',{'class':'lfoot'}, card);
+    var fb = H.el('button',{'class':'lnext'}, ft, done[p.id] ? 'Next dot point' : 'Got it, next dot point');
+    fb.onclick = function(){ if (!done[p.id]){ done[p.id] = Date.now(); save(); cb.checked = true; card.classList.add('done'); refreshNavState(); } var i = flat.indexOf(p); if (i < flat.length-1) go(flat[i+1].id, true); else main.scrollTo({top:0}); };
     return card;
   }
   var cur = null, curTopic = null;
@@ -113,7 +116,7 @@
     curTopic = t; view.innerHTML=''; var m = t._mod, S = HSC.subjects[m.subject];
     view.style.setProperty('--sc', S.color);
     H.el('div',{style:{fontSize:'13px',color:S.color,fontWeight:'600',letterSpacing:'.4px'}}, view, esc(S.name)+' · '+esc(m.title));
-    H.el('h1',{'class':'page'}, view).textContent = t.title;
+    H.el('h1',{'class':'page ltitle'}, view).textContent = t.title;
     if (t.iq) H.el('p',{'class':'iqline'}, view).innerHTML = t.iq;
     (t.points||[]).forEach(function(p, i){ renderCard(p, i, view); });
     var ti = topicsFlat.indexOf(t), pv = topicsFlat[ti-1], nx = topicsFlat[ti+1];
@@ -132,19 +135,23 @@
     var fresh = curTopic !== t || !document.getElementById('dp-'+pid);
     cur = p;
     if (fresh) renderTopic(t);
+    view.querySelectorAll('.card').forEach(function(c){ c.classList.toggle('cur', c.id==='dp-'+pid); });
     refreshNavState();
     var el = document.getElementById('dp-'+pid);
-    if (top && fresh) main.scrollTo({top:0, behavior:'auto'});
+    if (document.body.classList.contains('focus')) main.scrollTo({top:0, behavior:'auto'});
+    else if (top && fresh) main.scrollTo({top:0, behavior:'auto'});
     else if (el){ main.style.scrollBehavior = fresh?'auto':'smooth'; el.scrollIntoView({block:'start'}); main.style.scrollBehavior=''; }
     var a = nav.querySelector('.dp.active'); if (a && a.scrollIntoViewIfNeeded) a.scrollIntoViewIfNeeded();
     $('prevBtn').disabled = flat.indexOf(p) <= 0; $('nextBtn').disabled = flat.indexOf(p) >= flat.length-1;
   }
   HSC.go = go;
+  (function(){ var fb=$('focusBtn'); if(!fb) return; function ap(){ document.body.classList.toggle('focus', localStorage.getItem('hsc-focus')!=='0'); fb.textContent = document.body.classList.contains('focus') ? 'Focus: on' : 'Focus: off'; if (cur) go(cur.id); }
+    fb.onclick=function(){ localStorage.setItem('hsc-focus', document.body.classList.contains('focus')?'0':'1'); ap(); }; ap(); })();
   $('prevBtn').onclick = function(){ if (!cur) return; var i = flat.indexOf(cur); if (i>0) go(flat[i-1].id); };
   $('nextBtn').onclick = function(){ if (!cur){ if (flat[0]) go(flat[0].id, true); return; } var i = flat.indexOf(cur); if (i<flat.length-1) go(flat[i+1].id); };
   // track which card is in view to update 'cur'
   main.addEventListener('scroll', function(){
-    if (!curTopic) return; var best = null, bestY = -1e9;
+    if (!curTopic || document.body.classList.contains('focus')) return; var best = null, bestY = -1e9;
     view.querySelectorAll('.card').forEach(function(c){ var r = c.getBoundingClientRect(); if (r.top < 140 && r.top > bestY){ bestY = r.top; best = c; } });
     if (best){ var id = best.id.slice(3); if (!cur || cur.id !== id){ cur = byId[id]; history.replaceState(null,'','#'+id); nav.querySelectorAll('.dp').forEach(function(d){ d.classList.toggle('active', d.getAttribute('data-id')===id); }); } }
   }, {passive:true});
