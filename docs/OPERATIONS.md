@@ -34,3 +34,12 @@ Chrome: DevTools → Application → *Service Workers* (tick *Update on reload* 
 
 ## Rolling back
 Revert the commit (including generated files) and redeploy; the worker installs the older shell as a new `BUILD`. Users get it on their next visit.
+
+## Known gaps
+- **Past-paper text search does not cover 2017 and 2018 Engineering.** `data/qtext.json` has no entries for them (their question text has not been extracted), so they match only on year, module and topic. The search screen says so. `tools/validate.js` lists them in `KNOWN_NO_QTEXT` and warns; remove them from that list once the text is added. Software Engineering papers are marking guidelines only and have no printed question text.
+- `s3` has only `part1` detail (intentional: every `s3` dot point has an entry; `HSC_MANIFEST.detail` is generated from the tree).
+- 21 legacy point ids in `e2b` and `s2b` do not start with their topic id. They key saved progress and detail, so they stay.
+- See CHANGELOG.md for the running list.
+
+## Installability (PWA)
+The site is **offline-capable but not installable as a PWA**: there is no `manifest.webmanifest` or icon set, so browsers will not offer "Install app". Offline use works through the service worker only (OFFLINE_AND_CACHING.md). Adding a manifest and icons would be a small, separate change.

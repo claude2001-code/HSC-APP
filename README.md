@@ -55,4 +55,5 @@ Start with [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Everyone changing the c
 
 - **No build step, no framework, no npm dependencies.** `tools/*.js` are plain Node scripts that only *generate or check* files; the site itself is hand-written ES5-style JavaScript served as-is.
 - Version stamps (`VER`, `BUILD`, `?v=`, `?h=`) are generated. Never hand-edit them.
+- Licence and takedown: see [LICENSE](LICENSE) (MIT for code; `data/` third-party content excluded) and [TAKEDOWN.md](TAKEDOWN.md). Changes: [CHANGELOG.md](CHANGELOG.md).
 - Progress lives only in the browser (`localStorage`); there is no account or server. Use *Tools → Export my progress* to move it.

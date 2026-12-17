@@ -96,7 +96,7 @@
   function showSearch(pre) {
     X.closeAll(); view.innerHTML = ''; $('crumbs').innerHTML = '<b>Search past papers</b>';
     el('h1', 'page', view, 'Search past papers');
-    el('p', 'note', view, 'Search question wording (from the printed papers), topic names, modules and years. Try "titration", "back emf", "bending moment" or "2023 transformer".');
+    el('p', 'note', view, 'Search question wording (from the printed papers), topic names, modules and years. Text search does not yet cover 2017 and 2018 Engineering (those match on year, module and topic only). Try "titration", "back emf", "bending moment" or "2023 transformer".');
     var f = el('div', 'psearch', view), inp = el('input', null, f); inp.type = 'search'; inp.placeholder = 'Search every past-paper question'; inp.value = pre || ''; inp.setAttribute('aria-label', 'Search past papers');
     var out = el('div', 'presults', view), stat = el('p', 'note', view); view.insertBefore(stat, out);
     function run() {

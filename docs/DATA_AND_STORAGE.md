@@ -25,6 +25,20 @@ Not in `localStorage`: the offline copy (Cache Storage, see OFFLINE_AND_CACHING.
 
 **Raw vs JSON:** `hsc-theme`, `hsc-pen-col` and the `-subj` key are stored as raw strings; everything else is `JSON.stringify`ed. `hsc-img-v3` is `"1"` raw (legacy) or `"\"1\""` (new); both are truthy and only truthiness is tested.
 
+## Writes that intentionally bypass `HSC.store.set` (exemption list)
+Everything else must go through `HSC.store.set`. These are raw on purpose:
+
+| Write | Where | Why |
+|---|---|---|
+| `hsc-theme` | features.js `setTheme` | stored as a raw string and read by the inline `<head>` script **before** `core.js` exists, to avoid a flash of the wrong theme |
+| `hsc-pen-col` | tools.js | raw colour string, tiny, no cap needed |
+| `hsc-visual-lab-understood-v1-subj` | app.js | raw subject-id string, tiny |
+| `hsc-subjects` | index.html boot script | written before `core.js` loads (the picker runs first) |
+| every `hsc*` key | features.js *Import progress* | restores exported raw strings verbatim (see Export / import) |
+| `localStorage.removeItem(...)` | tools.js (clear ink) | removal only; `HSC.store.remove` is preferred for new code |
+
+`hsc-visual-lab-understood-v1` and `-open` (app.js) now use `HSC.store.set`.
+
 ## Export / import
 
 *Tools → Export my progress* writes `{app:"hsc-study-lab", version:1, saved, data:{key: rawString}}` containing **every key starting with `hsc`**. *Import* validates `app` and `data`, asks for confirmation, writes each `hsc*` key back **raw** (replacing, not merging), and reloads. **Gotcha:** import does not apply size caps or run migrations, and it does not delete keys missing from the file.

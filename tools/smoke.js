@@ -18,6 +18,13 @@ const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split
   await pg.click('#bTools'); await pg.click('#bPaper'); await pg.click('summary:text-is("Software Engineering")');
   await pg.click('button:has-text("Generate paper")'); await pg.waitForSelector('.paper');
   if (!(await pg.$$eval('.paper details.sol', e => e.length))) fail('software paper is empty');
+  // sidebar progress rings render for every module header
+  const rings = await pg.$$eval('#nav .mod > .mh svg.ring', e => e.length), mods = await pg.$$eval('#nav .mod', e => e.length);
+  if (!mods || rings < mods) fail('sidebar module rings missing (' + rings + '/' + mods + ')');
+  // opening a dot point renders a detail section when a detail entry exists
+  const did = await pg.evaluate(() => { const k = Object.keys(HSC.detail).filter(x => HSC.byId[x] && HSC.detail[x].more)[0]; if (k) location.hash = '#' + k; return k; });
+  await pg.waitForTimeout(500);
+  if (!did) fail('no detail entries loaded'); else if (!(await pg.$$eval('#dp-' + did + ' .more', e => e.length))) fail('detail "In depth" section not rendered for ' + did);
   // u twice keeps the lesson marked
   await pg.evaluate(() => { location.hash = '#' + Object.keys(HSC.byId).filter(k => k.indexOf('L:') !== 0)[0]; }); await pg.waitForTimeout(400);
   await pg.keyboard.press('u'); await pg.keyboard.press('u');

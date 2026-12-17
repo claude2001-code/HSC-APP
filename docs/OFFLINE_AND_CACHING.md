@@ -48,3 +48,6 @@ Deploy → returning user loads old shell from cache → browser fetches `sw.js`
 ## Recovery
 
 If a bad cache is suspected: *Tools → Storage and data → Clear offline cache and reload*, or the same button on the load-error screen. Both unregister the worker, delete `hsc-*` caches and reload. Progress is kept.
+
+## Installability
+Offline-capable, **not installable as a PWA**: there is no web app manifest or icons. Do not assume "Add to Home Screen" gives a standalone app (it opens a normal browser shortcut).

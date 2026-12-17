@@ -4,7 +4,7 @@
   var HSC = window.HSC, H = HSC.H;
   var LS = 'hsc-visual-lab-understood-v1';
   var done = {}; try { done = JSON.parse(localStorage.getItem(LS)||'{}') || {}; } catch(e){ done = {}; }
-  function save(){ try { localStorage.setItem(LS, JSON.stringify(done)); } catch(e){} }
+  function save(){ HSC.store.set(LS, done); }
   var SUBJ_ORDER = ['physics','chemistry','engineering','software'].filter(function(s){return (window.HSC_SUBJECTS||['physics','chemistry','engineering','software']).indexOf(s)>-1;});
   HSC.modules.forEach(function(m){(m.topics||[]).forEach(function(t){(t.points||[]).forEach(function(p){if(p.title)p.title=p.title.replace(/&apos;/g,"'")})})}); var mods = HSC.modules.slice().sort(function(a,b){ return SUBJ_ORDER.indexOf(a.subject)-SUBJ_ORDER.indexOf(b.subject) || (a.order||0)-(b.order||0); });
   // index
@@ -41,7 +41,7 @@
       var st = modStats(m), S = HSC.subjects[m.subject];
       var md = H.el('div',{'class':'mod'+(openMods[m.id]?' open':'')}, nav);
       var mh = H.el('div',{'class':'mh'}, md, '<svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 6l6 6-6 6"/></svg><span class="mt">'+esc(m.title)+'</span>'+ring(st.n?st.d/st.n:0, S.color));
-      mh.onclick = function(){ openMods[m.id] = !openMods[m.id]; md.classList.toggle('open'); localStorage.setItem(LS+'-open', JSON.stringify(openMods)); };
+      mh.onclick = function(){ openMods[m.id] = !openMods[m.id]; md.classList.toggle('open'); HSC.store.set(LS+'-open', openMods); };
       var mb = H.el('div',{'class':'mb'}, md);
       (m.topics||[]).forEach(function(t){
         var iq = H.el('div',{'class':'iq'}, mb);
@@ -142,7 +142,7 @@
     if (location.hash !== '#'+pid) history.replaceState(null,'','#'+pid);
     var t = p._topic;
     if (curSubj !== p._mod.subject){ curSubj = p._mod.subject; localStorage.setItem(LS+'-subj', curSubj); renderTabs(); renderNav(); }
-    if (!openMods[p._mod.id]){ openMods[p._mod.id] = true; localStorage.setItem(LS+'-open', JSON.stringify(openMods)); renderNav(); }
+    if (!openMods[p._mod.id]){ openMods[p._mod.id] = true; HSC.store.set(LS+'-open', openMods); renderNav(); }
     var fresh = curTopic !== t || !document.getElementById('dp-'+pid);
     cur = p;
     if (fresh) renderTopic(t);

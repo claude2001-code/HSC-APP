@@ -10,6 +10,7 @@ HSC Study Lab is a static, no-build, offline-capable study site. **Read `docs/` 
 4. **Preserve data schemas and `localStorage` key names** unless you also write a migration (see "Migration" in `docs/DATA_AND_STORAGE.md`). Point ids and topic ids are keys for saved progress and detail files: never rename them.
 5. **Do not add a framework, bundler, transpiler, or npm dependency, and do not introduce a build step.** Keep new code in the existing ES5-style IIFE pattern.
 6. **Ask the user before changing** `HSCX` (extras.js feature API), `HSC_MANIFEST` (shape), or `HSC_PRELOAD` (past-paper meta shape). Other code and saved data depend on them.
+   - Exemptions (raw writes allowed, listed in `docs/DATA_AND_STORAGE.md`): `hsc-theme`, `hsc-pen-col`, the `-subj` key, `hsc-subjects` (boot script), and progress import. Any new write goes through `HSC.store.set`.
 7. Treat imported local-paper JSON as untrusted: render through `rich()`/`esc()` in `js/extras.js`, never raw `innerHTML`.
 8. Do not remove or weaken the NESA non-affiliation / copyright / takedown notice (README, subject picker, Tools → About).
 9. Past-paper images are public-facing NESA material: add only images that belong in `data/files.json`, and re-run predeploy so they get hashed URLs.
