@@ -64,7 +64,7 @@
   $('menuBtn').onclick = function(){ document.body.classList.toggle('navopen'); };
 
   /* ---- rendering a dot point card ---- */
-  function section(parent, icon, label, cls){ var s = H.el('div',{'class':'sec '+(cls||'')}, parent); H.el('div',{'class':'lbl'}, s, '<i>'+icon+'</i>'+label); return s; }
+  function section(parent, icon, label, cls){ var s = H.el('section',{'class':'sec '+(cls||'')}, parent); H.el('h3',{'class':'lbl'}, s, label); return s; }
   var io = ('IntersectionObserver' in window) ? new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ io.unobserve(e.target); initVisual(e.target); } }); }, {rootMargin:'300px'}) : null;
   function initVisual(box){
     var p = byId[box.getAttribute('data-pid')]; if (!p || box._inited) return; box._inited = true;
@@ -76,27 +76,36 @@
     } catch(e){ HSC.reportError(e, box); }
   }
   function renderCard(p, idx, parent){
-    var m = p._mod, S = HSC.subjects[m.subject];
+    var m = p._mod, S = HSC.subjects[m.subject], D = (HSC.detail||{})[p.id];
     var card = H.el('article',{'class':'card'+(done[p.id]?' done':''), id:'dp-'+p.id}, parent);
     card.style.setProperty('--sc', S.color);
-    var h = H.el('div',{'class':'card-h'}, card);
-    H.el('span',{'class':'num'}, h, (p._topic._i+1)+'.'+(idx+1));
-    var hd = H.el('div',{style:{flex:'1'}}, h);
+    var h = H.el('header',{'class':'card-h'}, card);
+    var hd = H.el('div',null, h);
+    H.el('div',{'class':'kick'}, hd, esc(S.name)+' <i>/</i> '+esc(m.title.replace(/^Module \d+: /,''))+' <i>/</i> '+esc(p._topic.title));
     H.el('h2',null,hd).innerHTML = p.title;
     if (p.syllabus){ var sy = H.el('details',{'class':'sylbox'}, hd); H.el('summary',null,sy,'Syllabus wording'); H.el('p',{'class':'syl'}, sy).innerHTML = p.syllabus; }
-    var lab = H.el('label',{'class':'understood'}, h); var cb = H.el('input',{type:'checkbox'}, lab); cb.checked = !!done[p.id]; H.el('span',null,lab,'Mark as understood');
-    cb.onchange = function(){ if (cb.checked) done[p.id] = Date.now(); else delete done[p.id]; save(); card.classList.toggle('done', cb.checked); refreshNavState(); };
-    if (p.intuition){ var s1 = section(card,'1','The idea','s-idea'); H.el('div',{'class':'intuit'}, s1).innerHTML = p.intuition; }
-    if (p.visual){ var s2 = section(card,'2','Try it','s-vis'); var box = H.el('div',{'class':'vis','data-pid':p.id}, s2); if (io) io.observe(box); else initVisual(box); }
-    if (p.formula){ var s3 = section(card,'3','The maths','s-math'); H.el('div',{'class':'formula'}, s3).innerHTML = p.formula; }
-    if (p.trap){ var s4 = section(card,'4','Marker trap','s-trap'); H.el('div',{'class':'trap'}, s4).innerHTML = p.trap; }
+    var cb = {checked:false};
+    function mark(v){ if (v) done[p.id] = Date.now(); else delete done[p.id]; save(); card.classList.toggle('done', v); refreshNavState(); mk.textContent = v ? '✓ Understood' : 'Mark as understood'; mk.classList.toggle('on', v); }
+    var mk = H.el('button',{'class':'ubtn mkbtn'}, h, done[p.id] ? '✓ Understood' : 'Mark as understood'); mk.classList.toggle('on', !!done[p.id]);
+    mk.onclick = function(){ mark(!done[p.id]); };
+    /* stepper: every dot point of this topic as one uniform button */
+    var st = H.el('nav',{'class':'stepper','aria-label':'Dot points in this topic'}, card);
+    p._topic.points.forEach(function(q, i){ var b = H.el('button',{'class':'step'+(q===p?' cur':'')+(done[q.id]?' dn':''), title:strip(q.title)}, st, (p._topic._i+1)+'.'+(i+1)); b.onclick = function(){ go(q.id, true); }; });
+    if (p.intuition){ var s1 = section(card,'1','Overview','s-idea'); H.el('div',{'class':'intuit'}, s1).innerHTML = p.intuition; }
+    if (p.visual){ var s2 = section(card,'2','Explore it','s-vis'); var box = H.el('div',{'class':'vis','data-pid':p.id}, s2); if (io) io.observe(box); else initVisual(box); }
+    if (D && D.more){ var s6 = section(card,'3','In depth','s-more'); H.el('div',{'class':'more'}, s6).innerHTML = D.more; }
+    if (D && D.terms && D.terms.length){ var s7 = section(card,'4','Key terms','s-terms'); var dl = H.el('dl',{'class':'terms'}, s7); D.terms.forEach(function(t){ var w = H.el('div',null,dl); H.el('dt',null,w).innerHTML = t[0]; H.el('dd',null,w).innerHTML = t[1]; }); }
+    if (p.formula){ var s3 = section(card,'5','The maths','s-math'); H.el('div',{'class':'formula'}, s3).innerHTML = p.formula; }
+    if (D && D.steps && D.steps.length){ var s8 = section(card,'6','How to approach it','s-steps'); var ol2 = H.el('ol',{'class':'how'}, s8); D.steps.forEach(function(x){ H.el('li',null,ol2).innerHTML = x; }); }
+    if (p.trap){ var s4 = section(card,'7','Marker trap','s-trap'); H.el('div',{'class':'trap'}, s4).innerHTML = p.trap; }
+    if (D && D.exam){ var s9 = section(card,'8','In the exam','s-exam'); H.el('div',{'class':'more'}, s9).innerHTML = D.exam; }
     if (p.check){
-      var s5 = section(card,'5','Test yourself','s-check'); var c = p.check;
+      var s5 = section(card,'9','Test yourself','s-check'); var c = p.check;
       var d = H.el('details',{'class':'qc'}, s5);
       H.el('summary',null,d,'Exam-style question <span class="marks">'+(c.marks||'')+' marks</span>');
       var qb = H.el('div',{'class':'qbody'}, d);
       H.el('div',{'class':'qtext'}, qb).innerHTML = c.q;
-      var sd = H.el('details',{'class':'sol'}, qb); H.el('summary',null,sd,'Show worked solution & marking criteria');
+      var sd = H.el('details',{'class':'sol'}, qb); H.el('summary',null,sd,'Show worked solution and marking criteria');
       var sol = H.el('div',null,sd);
       if (Array.isArray(c.steps)){ var ol = H.el('ol',{'class':'steps'}, sol); c.steps.forEach(function(st){ H.el('li',null,ol).innerHTML = st; }); }
       if (c.solution){ H.el('div',null,sol).innerHTML = c.solution; }
@@ -105,9 +114,11 @@
       }
       if (c.visual && typeof c.visual.init==='function'){ var vb = H.el('div',{'class':'vis',style:{marginTop:'10px'}}, sol); var once=false; sd.addEventListener('toggle', function(){ if (sd.open && !once){ once=true; try{ if (c.visual.html) vb.innerHTML=c.visual.html; c.visual.init(vb,H);}catch(e){HSC.reportError(e,vb);} } }); }
     }
-    var ft = H.el('div',{'class':'lfoot'}, card);
-    var fb = H.el('button',{'class':'lnext'}, ft, done[p.id] ? 'Next dot point' : 'Got it, next dot point');
-    fb.onclick = function(){ if (!done[p.id]){ done[p.id] = Date.now(); save(); cb.checked = true; card.classList.add('done'); refreshNavState(); } var i = flat.indexOf(p); if (i < flat.length-1) go(flat[i+1].id, true); else main.scrollTo({top:0}); };
+    var i0 = flat.indexOf(p), ft = H.el('footer',{'class':'lfoot'}, card);
+    var pb = H.el('button',{'class':'ubtn'}, ft, '← Previous'); pb.disabled = i0 <= 0; pb.onclick = function(){ if (i0>0) go(flat[i0-1].id, true); };
+    H.el('span',{'class':'lcount'}, ft, (i0+1)+' of '+flat.length);
+    var fb = H.el('button',{'class':'ubtn primary lnext'}, ft, done[p.id] ? 'Next dot point →' : 'Got it, next →');
+    fb.onclick = function(){ if (!done[p.id]) mark(true); if (i0 < flat.length-1) go(flat[i0+1].id, true); else main.scrollTo({top:0}); };
     return card;
   }
   var cur = null, curTopic = null;
@@ -145,8 +156,7 @@
     $('prevBtn').disabled = flat.indexOf(p) <= 0; $('nextBtn').disabled = flat.indexOf(p) >= flat.length-1;
   }
   HSC.go = go;
-  (function(){ var fb=$('focusBtn'); if(!fb) return; function ap(){ document.body.classList.toggle('focus', localStorage.getItem('hsc-focus')!=='0'); fb.textContent = document.body.classList.contains('focus') ? 'Focus: on' : 'Focus: off'; if (cur) go(cur.id); }
-    fb.onclick=function(){ localStorage.setItem('hsc-focus', document.body.classList.contains('focus')?'0':'1'); ap(); }; ap(); })();
+  document.body.classList.add('focus'); (function(){ var fb=$('focusBtn'); if (fb) fb.style.display='none'; })();
   $('prevBtn').onclick = function(){ if (!cur) return; var i = flat.indexOf(cur); if (i>0) go(flat[i-1].id); };
   $('nextBtn').onclick = function(){ if (!cur){ if (flat[0]) go(flat[0].id, true); return; } var i = flat.indexOf(cur); if (i<flat.length-1) go(flat[i+1].id); };
   // track which card is in view to update 'cur'

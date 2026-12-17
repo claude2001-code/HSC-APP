@@ -3,49 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f1318">
+<meta name="theme-color" content="#0a0a0a">
 <title>HSC Study Lab</title>
 <script>try{var t=localStorage.getItem('hsc-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/theme.css">
-<style>
-#app[hidden],#extraUi[hidden],#homeScr[hidden],#loadMsg[hidden]{display:none!important}
-#homeScr{position:fixed;inset:0;z-index:100;overflow:auto;background:var(--bg);color:var(--fg)}
-.hs{min-height:100%;max-width:1040px;margin:0 auto;padding:6vh 28px 40px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:6vw;align-content:center}
-.hs h1{font:600 clamp(34px,5vw,54px)/1.06 var(--serif);margin:0 0 18px;letter-spacing:-.02em}
-.hs p{color:var(--fg2);max-width:42ch;margin:0 0 14px;font-size:16.5px}
-.hs .fine{color:var(--muted);font-size:13.5px}
-.hs .mark{width:38px;height:38px;border-radius:8px;background:var(--fg);color:var(--bg);display:grid;place-items:center;font:700 20px var(--serif);margin-bottom:26px}
-#homeCards{display:flex;flex-direction:column;border-top:1px solid var(--line)}
-.hrow{display:grid;grid-template-columns:22px 1fr;gap:16px;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:18px 4px 18px 0;color:var(--fg);cursor:pointer;font:inherit;position:relative}
-.hrow:hover{background:color-mix(in srgb,var(--panel) 70%,transparent)}
-.hrow .chk{width:22px;height:22px;border-radius:6px;border:1.5px solid var(--line2);margin-top:3px;display:grid;place-items:center;font-size:13px;color:var(--bg)}
-.hrow.on .chk{background:var(--hc);border-color:var(--hc)}
-.hrow b{display:block;font:600 22px var(--serif);margin-bottom:3px}
-.hrow.on b{color:var(--hc)}
-.hrow small{display:block;color:var(--muted);line-height:1.5;font-size:14px}
-.hrow .meta{margin-top:6px;font-size:13px;color:var(--fg2)}
-.hrow:focus-visible{outline:2px solid var(--hc);outline-offset:-2px}
-.hgo{margin-top:22px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-#homeGo{padding:13px 26px;border-radius:10px;border:0;font:600 16px var(--sans);cursor:pointer;background:var(--fg);color:var(--bg)}
-#homeGo:disabled{opacity:.3;cursor:not-allowed}
-#homeBack{background:none;border:0;color:var(--muted);font:inherit;cursor:pointer;padding:12px 6px;text-decoration:underline}
-#loadMsg{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);color:var(--muted);z-index:99}
-@media (max-width:760px){.hs{grid-template-columns:1fr;gap:26px;padding-top:30px}.hs p{max-width:none}}
-</style>
+<link rel="stylesheet" href="css/lesson.css">
+
 </head>
 <body>
 <div id="homeScr" hidden>
+  <canvas id="swirl" aria-hidden="true"></canvas>
   <div class="hs">
-    <div>
+    <div class="hhead">
       <div class="mark">H</div>
-      <h1 id="homeH">What are you studying this year?</h1>
+      <h1 id="homeH">Good evening.</h1>
       <p id="homeP">Choose your HSC subjects. Lessons, the paper builder and past papers will only show those. You can change this at any time.</p>
-      <p class="fine" id="homeNote"></p>
     </div>
-    <div>
+    <div class="hpanel">
       <div id="homeCards"></div>
-      <div class="hgo"><button id="homeGo" disabled>Start studying</button><button id="homeBack" hidden>Back to lessons</button></div>
+      <div class="hgo"><span class="fine" id="homeNote"></span><button id="homeBack" hidden>Back to lessons</button><button id="homeGo" disabled>Start studying</button></div>
     </div>
   </div>
 </div>
@@ -78,9 +55,10 @@
  <div id="padwrap"><canvas id="pad"></canvas></div></div>
 </div>
 <script src="js/manifest.js"></script>
+<script src="js/swirl.js"></script>
 <script>
 (function(){
-  var KEY='hsc-subjects',VER='1797507443';
+  var KEY='hsc-subjects',VER='1797600000';
   var SUBJ=[
    {id:'physics',name:'Physics',color:'var(--phys)',desc:'Modules 5 to 8: Advanced Mechanics, Electromagnetism, The Nature of Light, From the Universe to the Atom.'},
    {id:'chemistry',name:'Chemistry',color:'var(--chem)',desc:'Modules 5 to 8: Equilibrium, Acid/Base Reactions, Organic Chemistry, Applying Chemical Ideas.'},
@@ -90,15 +68,16 @@
   var info=(window.HSC_MANIFEST&&HSC_MANIFEST.info)||{};
   function saved(){try{var a=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(a)){a=a.filter(function(x){return SUBJ.some(function(s){return s.id===x})});if(a.length)return a}}catch(e){}return null}
   function $(i){return document.getElementById(i)}
-  function load(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src+'?v='+VER;s.async=false;s.onload=res;s.onerror=function(){rej(new Error('Could not load '+src))};document.head.appendChild(s)})}
+  function load(src,soft){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src+'?v='+VER;s.async=false;s.onload=res;s.onerror=function(){soft?res():rej(new Error('Could not load '+src))};document.head.appendChild(s)})}
   var booted=false;
   function names(a){return SUBJ.filter(function(s){return a.indexOf(s.id)>-1}).map(function(s){return s.name})}
   function boot(chosen){
-    window.HSC_SUBJECTS=chosen;$('homeScr').hidden=true;$('loadMsg').hidden=false;
+    window.HSC_SUBJECTS=chosen;$('homeScr').hidden=true;if(window.hscSwirl)hscSwirl.stop();$('loadMsg').hidden=false;
     var m=HSC_MANIFEST.mods,files=['js/core.js'];
     chosen.forEach(function(s){(m[s]||[]).forEach(function(id){files.push('js/mods/'+s+'/'+id+'.js')});files.push('data/meta-'+s+'.js')});
+    var soft={};chosen.forEach(function(s){(m[s]||[]).forEach(function(id){['part1','part2'].forEach(function(p){var f='js/detail/'+id+'-'+p+'.js';soft[f]=1;files.splice(files.indexOf('js/app.js')<0?files.length:files.length,0,f)})})});
     files.push('js/app.js','js/extras.js','js/features.js','js/tools.js');
-    var p=Promise.resolve();files.forEach(function(f){p=p.then(function(){return load(f)})});
+    var p=Promise.resolve();files.forEach(function(f){p=p.then(function(){return load(f,soft[f])})});
     p.then(function(){
       booted=true;$('app').hidden=false;$('extraUi').hidden=false;$('loadMsg').hidden=true;
       var el=$('mySubj');if(el)el.textContent=names(chosen).map(function(n){return n.replace('Engineering Studies','Eng. Studies').replace('Software Engineering','Software')}).join(', ');
@@ -107,10 +86,10 @@
     }).catch(function(e){$('loadMsg').textContent='Something failed to load: '+e.message+'. Check that all files are being served.'});
   }
   function home(pre){
-    $('loadMsg').hidden=true;$('homeScr').hidden=false;
+    $('loadMsg').hidden=true;$('homeScr').hidden=false;if(window.hscSwirl)hscSwirl.start($('swirl'));
     var cur=saved(),sel=(pre||[]).slice(),box=$('homeCards');box.innerHTML='';
-    var inApp=booted;
-    $('homeBack').hidden=!inApp;$('homeBack').onclick=function(){$('homeScr').hidden=true};
+    var inApp=booted,hr=new Date().getHours();$('homeH').textContent=hr<12?'Good morning.':hr<18?'Good afternoon.':'Good evening.';
+    $('homeBack').hidden=!inApp;$('homeBack').onclick=function(){$('homeScr').hidden=true;if(window.hscSwirl)hscSwirl.stop()};
     if(cur&&inApp){$('homeH').textContent='Your subjects';$('homeP').textContent='You are studying '+names(cur).join(', ')+'. Continue, or change what shows up in the lessons and past papers.'}
     function same(){return cur&&cur.length===sel.length&&sel.every(function(x){return cur.indexOf(x)>-1})}
     function upd(){
@@ -125,7 +104,7 @@
     upd();
     $('homeGo').onclick=function(){if(!sel.length)return;
       var order=SUBJ.map(function(s){return s.id}).filter(function(x){return sel.indexOf(x)>-1});
-      if(inApp){if(same()){$('homeScr').hidden=true;return}localStorage.setItem(KEY,JSON.stringify(order));location.reload();return}
+      if(inApp){if(same()){$('homeScr').hidden=true;if(window.hscSwirl)hscSwirl.stop();return}localStorage.setItem(KEY,JSON.stringify(order));location.reload();return}
       localStorage.setItem(KEY,JSON.stringify(order));boot(order)}
   }
   window.hscHome=function(){home(saved()||[])};

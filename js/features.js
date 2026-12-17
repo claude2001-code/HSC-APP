@@ -172,7 +172,7 @@
     else if (k === 'k') { var p = $('prevBtn'); if (p && !p.disabled) p.click(); }
     else if (k === 'u') {
       var best = null, bh = 0, vh = innerHeight; document.querySelectorAll('#view article.card').forEach(function (c) { var r = c.getBoundingClientRect(), vis = Math.min(r.bottom, vh) - Math.max(r.top, 0); if (vis > bh) { bh = vis; best = c; } });
-      if (best) { var cb = best.querySelector('.understood input'); if (cb) cb.click(); }
+      if (best) { var cb = best.querySelector('.mkbtn'); if (cb) cb.click(); }
     }
   });
 
