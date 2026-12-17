@@ -21,7 +21,7 @@
     o += '<rect x="' + n(cx - w / 2 + 6) + '" y="' + n(120 - h / 2 + 6) + '" width="' + n(Math.max(w - 12, 2)) + '" height="' + (h - 12) + '" rx="2" stroke-dasharray="3 3" style="stroke:' + MUT + '"/>';
     o += arrow(cx, 120, cx + 46, 120, FRC, 2.2) + text(cx + 50, 124, 'n', FRC);
     o += '<path d="M' + (cx + 60) + ' 70 A 40 40 0 0 1 ' + (cx + 60) + ' 36" style="stroke:' + TEN + '"/>' + arrow(cx + 60, 38, cx + 56, 33, TEN, 1.6);
-    o += text(cx - 40, 22, 'N = ' + n(s.turns) + ' turns', 'currentColor') + text(cx - 40, 228, 'A = ' + n(s.areaCm2) + ' cm²', 'currentColor');
+    o += text(cx - 40, 22, 'N = ' + n(s.turns) + ' turns', 'currentColor') + text(cx - 40, 212, 'A = ' + n(s.areaCm2) + ' cm²', 'currentColor');
     o += text(36, 232, 'B changing at ' + (Math.round(s.dBdt * 1000) / 1000) + ' T/s', ACC);
     return o + '</svg>';
   }
