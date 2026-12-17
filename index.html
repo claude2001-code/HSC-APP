@@ -22,11 +22,12 @@
     </div>
     <div class="hpanel">
       <div id="homeCards"></div>
+      <p class="fine" id="homeLegal" style="margin:14px 4px 0;opacity:.7">Unofficial study aid. Not affiliated with or endorsed by NESA. Past-paper material is © NESA / State of NSW, shown for personal study; <a href="https://github.com/claude2001-code/hsc-app/issues" target="_blank" rel="noopener">takedown requests</a> are honoured. Full notice under Tools → About and copyright.</p>
       <div class="hgo"><span class="fine" id="homeNote"></span><button id="homeBack" hidden>Back to lessons</button><button id="homeGo" disabled>Start studying</button></div>
     </div>
   </div>
 </div>
-<div id="loadMsg" hidden>Loading…</div>
+<div id="loadMsg" hidden><span id="loadTxt">Loading…</span><div id="loadAct" hidden><button id="loadRetry">Retry</button> <button id="loadClear">Clear offline cache and reload</button></div></div>
 
 <div id="app" hidden>
   <aside id="side">
@@ -54,11 +55,11 @@
  <button id="pPen" class="on">Pen</button><button id="pEr">Eraser</button><input type="color" id="pCol" value="#7aa2ff"><input type="range" id="pW" min="1" max="12" value="3" style="width:70px"><button id="pUn">↶ Undo</button><button id="pRe">↷ Redo</button><button id="pCl">Clear</button><button class="btn" data-close>✕</button></header>
  <div id="padwrap"><canvas id="pad"></canvas></div></div>
 </div>
-<script src="js/manifest.js"></script>
-<script src="js/swirl.js"></script>
+<script src="js/manifest.js?v=70182c35bc56"></script>
+<script src="js/swirl.js?v=70182c35bc56"></script>
 <script>
 (function(){
-  var KEY='hsc-subjects',VER='1797600000';
+  var KEY='hsc-subjects',VER='70182c35bc56';
   var SUBJ=[
    {id:'physics',name:'Physics',color:'var(--phys)',desc:'Modules 5 to 8: Advanced Mechanics, Electromagnetism, The Nature of Light, From the Universe to the Atom.'},
    {id:'chemistry',name:'Chemistry',color:'var(--chem)',desc:'Modules 5 to 8: Equilibrium, Acid/Base Reactions, Organic Chemistry, Applying Chemical Ideas.'},
@@ -68,14 +69,17 @@
   var info=(window.HSC_MANIFEST&&HSC_MANIFEST.info)||{};
   function saved(){try{var a=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(a)){a=a.filter(function(x){return SUBJ.some(function(s){return s.id===x})});if(a.length)return a}}catch(e){}return null}
   function $(i){return document.getElementById(i)}
-  function load(src,soft){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src+'?v='+VER;s.async=false;s.onload=res;s.onerror=function(){soft?res():rej(new Error('Could not load '+src))};document.head.appendChild(s)})}
+  window.HSC_MISSING=[];
+  function load(src,soft){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src+'?v='+VER;s.async=false;s.onload=res;s.onerror=function(){if(soft){HSC_MISSING.push(src);console.warn('[hsc] optional file not found: '+src);res()}else rej(new Error('Could not load '+src))};document.head.appendChild(s)})}
+  function clearOffline(){var j=[];if(window.caches)j.push(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf('hsc-')===0}).map(function(k){return caches.delete(k)}))}));if(navigator.serviceWorker)j.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}));Promise.all(j).then(function(){location.reload()},function(){location.reload()})}
+  $('loadRetry').onclick=function(){location.reload()};$('loadClear').onclick=clearOffline;
   var booted=false;
   function names(a){return SUBJ.filter(function(s){return a.indexOf(s.id)>-1}).map(function(s){return s.name})}
   function boot(chosen){
-    window.HSC_SUBJECTS=chosen;$('homeScr').hidden=true;if(window.hscSwirl)hscSwirl.stop();$('loadMsg').hidden=false;
+    window.HSC_SUBJECTS=chosen;$('homeScr').hidden=true;if(window.hscSwirl)hscSwirl.stop();$('loadMsg').hidden=false;$('loadAct').hidden=true;$('loadTxt').textContent='Loading…';
     var m=HSC_MANIFEST.mods,files=['js/core.js'];
     chosen.forEach(function(s){(m[s]||[]).forEach(function(id){files.push('js/mods/'+s+'/'+id+'.js')});files.push('data/meta-'+s+'.js')});
-    var soft={};chosen.forEach(function(s){(m[s]||[]).forEach(function(id){['part1','part2'].forEach(function(p){var f='js/detail/'+id+'-'+p+'.js';soft[f]=1;files.splice(files.indexOf('js/app.js')<0?files.length:files.length,0,f)})})});
+    var soft={};chosen.forEach(function(s){(m[s]||[]).forEach(function(id){((HSC_MANIFEST.detail||{})[id]||['part1','part2']).forEach(function(p){var f='js/detail/'+id+'-'+p+'.js';soft[f]=1;files.push(f)})})});
     files.push('js/app.js','js/extras.js','js/features.js','js/tools.js');
     var p=Promise.resolve();files.forEach(function(f){p=p.then(function(){return load(f,soft[f])})});
     p.then(function(){
@@ -83,7 +87,7 @@
       var el=$('mySubj');if(el)el.textContent=names(chosen).map(function(n){return n.replace('Engineering Studies','Eng. Studies').replace('Software Engineering','Software')}).join(', ');
       var b=$('homeBtn');if(b)b.addEventListener('click',function(e){e.stopImmediatePropagation();e.preventDefault();window.hscHome()},true);
       if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))navigator.serviceWorker.register('sw.js').catch(function(){});
-    }).catch(function(e){$('loadMsg').textContent='Something failed to load: '+e.message+'. Check that all files are being served.'});
+    }).catch(function(e){$('loadMsg').hidden=false;$('loadTxt').textContent='Something failed to load: '+e.message+'. Check your connection, or clear the offline cache if you recently updated.';$('loadAct').hidden=false});
   }
   function home(pre){
     $('loadMsg').hidden=true;$('homeScr').hidden=false;if(window.hscSwirl)hscSwirl.start($('swirl'));

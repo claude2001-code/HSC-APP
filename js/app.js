@@ -8,7 +8,7 @@
   var SUBJ_ORDER = ['physics','chemistry','engineering','software'].filter(function(s){return (window.HSC_SUBJECTS||['physics','chemistry','engineering','software']).indexOf(s)>-1;});
   HSC.modules.forEach(function(m){(m.topics||[]).forEach(function(t){(t.points||[]).forEach(function(p){if(p.title)p.title=p.title.replace(/&apos;/g,"'")})})}); var mods = HSC.modules.slice().sort(function(a,b){ return SUBJ_ORDER.indexOf(a.subject)-SUBJ_ORDER.indexOf(b.subject) || (a.order||0)-(b.order||0); });
   // index
-  var flat = [], byId = {};
+  var flat = [], byId = HSC.byId;
   mods.forEach(function(m){ (m.topics||[]).forEach(function(t, ti){ t._mod = m; t._i = ti; (t.points||[]).forEach(function(p, pi){ p._mod = m; p._topic = t; p._i = pi; flat.push(p); byId[p.id] = p; }); }); });
   var topicsFlat = []; mods.forEach(function(m){ (m.topics||[]).forEach(function(t){ topicsFlat.push(t); }); });
   function modStats(m){ var n=0,d=0; (m.topics||[]).forEach(function(t){ (t.points||[]).forEach(function(p){ n++; if (done[p.id]) d++; }); }); return {n:n,d:d}; }
@@ -135,10 +135,10 @@
     if (pv){ var b1 = H.el('button',null,tn,'<small>← Previous topic</small>'+esc(pv.title)); b1.onclick=function(){ go(pv.points[0].id, true); }; } else H.el('span',{style:{flex:1}},tn);
     if (nx){ var b2 = H.el('button',{'class':'nx'},tn,'<small>Next topic →</small>'+esc(nx.title)); b2.onclick=function(){ go(nx.points[0].id, true); }; }
     setCrumbs(t);
-    if (window.MathJax) {}
   }
   function go(pid, top){
     var p = byId[pid]; if (!p) return home();
+    if (p._local){ if (window.HSCX) HSCX.showPaper([p], p.title); return; } /* past-paper question ids share the registry but are not lessons */
     if (location.hash !== '#'+pid) history.replaceState(null,'','#'+pid);
     var t = p._topic;
     if (curSubj !== p._mod.subject){ curSubj = p._mod.subject; localStorage.setItem(LS+'-subj', curSubj); renderTabs(); renderNav(); }

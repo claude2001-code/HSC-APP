@@ -8,6 +8,29 @@
     engineering: { name:'Engineering Studies', color:'var(--eng)', short:'Eng' },
     software:    { name:'Software Engineering', color:'var(--soft)', short:'SE' }
   }, errors: [] };
+  /* ---------- storage helper: one place for localStorage writes, caps and quota warnings ---------- */
+  var ST = HSC.store = {
+    WARN_BYTES: 3.5e6,   /* warn once per session above this many bytes of "hsc*" keys (browsers allow roughly 5 MB) */
+    get: function(k, d){ try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch(e){ return d; } },
+    /* returns true only if the value was persisted. opts.cap = max serialised size in bytes for this key. */
+    set: function(k, v, opts){
+      var s; try { s = JSON.stringify(v); } catch(e){ return false; }
+      if (opts && opts.cap && s.length > opts.cap){ ST.toast((opts.label || k) + ' is too large to save (' + Math.round(s.length/1024) + ' KB, limit ' + Math.round(opts.cap/1024) + ' KB).'); return false; }
+      try { localStorage.setItem(k, s); }
+      catch(e){ ST.toast('Browser storage is full, so this was not saved. Open Tools → Storage and data to free space.'); return false; }
+      ST.checkQuota(); return true;
+    },
+    remove: function(k){ try { localStorage.removeItem(k); } catch(e){} },
+    usage: function(){ var rows = [], total = 0; try { for (var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if (k.indexOf('hsc') !== 0) continue; var n = (k.length + (localStorage.getItem(k)||'').length) * 2; rows.push({key:k, bytes:n}); total += n; } } catch(e){} rows.sort(function(a,b){ return b.bytes - a.bytes; }); return {rows:rows, total:total}; },
+    _warned: false,
+    checkQuota: function(){ if (ST._warned) return; if (ST.usage().total > ST.WARN_BYTES){ ST._warned = true; ST.toast('Saved data is getting large (' + (ST.usage().total/1e6).toFixed(1) + ' MB). Browsers cap it at about 5 MB. Open Tools → Storage and data to export or clear ink and imported papers.'); } },
+    toast: function(msg){
+      var t = document.getElementById('hscToast');
+      if (!t){ t = document.createElement('div'); t.id = 'hscToast'; t.setAttribute('role','status'); t.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);max-width:min(560px,92vw);background:#222;color:#fff;border:1px solid #555;border-radius:10px;padding:10px 14px;font:13px/1.4 system-ui,sans-serif;z-index:99999;box-shadow:0 6px 24px #0008'; document.body.appendChild(t); }
+      t.textContent = msg; t.hidden = false; clearTimeout(ST._tt); ST._tt = setTimeout(function(){ t.hidden = true; }, 7000);
+    }
+  };
+  HSC.byId = {}; /* the ONE lesson/question registry: built-in dot points (app.js) plus local/preloaded past-paper questions "L:<paper>:<q>" (extras.js) */
   HSC.registerModule = function(m){
     var ex = HSC.modules.filter(function(x){ return x.id===m.id; })[0];
     m._parts = [{part:m.part||1, topics:m.topics||[]}];

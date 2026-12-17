@@ -6,7 +6,7 @@
   function el(tag, cls, parent, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function jget(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
-  function jset(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  function jset(k, v) { return HSC.store.set(k, v); }
 
   /* ================= pen mode ================= */
   var PK = 'hsc-pen:', COLS = ['#ff5d5d', '#4da3ff', '#222222', '#2bb673'], lastCol = localStorage.getItem('hsc-pen-col') || COLS[0], sawPen = false;
@@ -32,8 +32,14 @@
       for (var i = 1; i < s.p.length; i++) seg(c, s, i, W, Hh, d);
     }
     function draw() { var c = cv.getContext('2d'), d = cv.width / (cv.clientWidth || 1); c.clearRect(0, 0, cv.width, cv.height); strokes.forEach(function (s) { stroke(c, s, cv.width, cv.height, d); }); c.globalCompositeOperation = 'source-over'; }
-    function save() { if (!jset(PK + k, strokes)) alert('Browser storage is full, so this ink will not be kept.'); on.textContent = (tools.hidden ? (strokes.length ? 'Pen mode · saved ink' : 'Pen mode') : 'Done'); }
-    function pt(e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, e.pressure > 0 ? e.pressure : .5]; }
+    function save() {
+      /* caps: 120 KB of ink per question, 1.5 MB of ink in total; oldest strokes are dropped first */
+      var n = 0; while (strokes.length > 1 && JSON.stringify(strokes).length > 120000) { strokes.shift(); n++; }
+      if (n) HSC.store.toast('This question holds a lot of ink, so the oldest strokes were dropped.');
+      var tot = 0; HSC.store.usage().rows.forEach(function (r) { if (r.key.indexOf(PK) === 0 && r.key !== PK + k) tot += r.bytes / 2; });
+      if (tot > 1.5e6) HSC.store.toast('Handwriting uses over 1.5 MB. Open Tools → Storage and data to clear some.');
+      HSC.store.set(PK + k, strokes, { label: 'Ink' }); on.textContent = (tools.hidden ? (strokes.length ? 'Pen mode · saved ink' : 'Pen mode') : 'Done'); }
+    function pt(e) { var r = cv.getBoundingClientRect(); return [+((e.clientX - r.left) / r.width).toFixed(4), +((e.clientY - r.top) / r.height).toFixed(4), +(e.pressure > 0 ? e.pressure : .5).toFixed(2)]; }
     cv.addEventListener('pointerdown', function (e) {
       if (e.pointerType === 'pen') sawPen = true; if (e.pointerType === 'touch' && sawPen) return; if (e.pointerType === 'mouse' && e.button !== 0) return;
       cv.setPointerCapture(e.pointerId); cur = { c: col, er: mode === 'er', p: [pt(e)] }; strokes.push(cur); redo = []; e.preventDefault();
