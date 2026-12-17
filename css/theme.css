@@ -230,3 +230,11 @@ table.crit th{background:var(--panel2)}
 .pr-h{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline}.pr-h small{color:var(--muted)}
 .pr-s{display:block;margin-top:5px;color:var(--fg2);font-size:14px;line-height:1.55}
 .pager button{white-space:nowrap}
+
+/* ---- light mode: dark panels keep a dark palette so text inside stays readable ---- */
+[data-theme=light] .vis,[data-theme=light] .eq,[data-theme=light] .readout,[data-theme=light] code,[data-theme=light] .mono{
+  --fg:#ece9e2;--fg2:#c8cbd1;--muted:#9aa4b2;--panel:#161b23;--panel2:#1f2733;--line:#2a323e;--line2:#3a4453;
+  --accent:#7aa2ff;--accent2:#5eead4;--good:#51cf66;--bad:#ff6b6b;--warn:#ffb020;--bg:#0e131a;
+  --phys:#7aa2ff;--chem:#63e6be;--eng:#ffa94d;--soft:#b197fc;color:var(--fg)}
+[data-theme=light] .vis .btn,[data-theme=light] .vis .seg button,[data-theme=light] .vis select,[data-theme=light] .vis input:not([type=range]){color:var(--fg)}
+[data-theme=light] .vis .btn,[data-theme=light] .vis select{background:var(--panel2);border-color:var(--line2)}
