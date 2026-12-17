@@ -215,11 +215,11 @@
    if(Object.keys(lt).length){var inner=branch(sb,'Local past-paper questions');Object.keys(lt).forEach(function(k){var l=H.el('label',null,inner,'<input type="checkbox" data-t="'+esc('L:'+sj+'|'+k)+'"> '+esc(k)+' ('+lt[k]+')');boxes.push(l.firstChild)})}});
   var c=H.el('div',{'class':'controls'},view);var nn=H.slider(c,{label:'Questions',min:3,max:25,step:1,value:8});
   H.button(c,'Select everything',function(){boxes.forEach(function(i){i.checked=true})});
-  var srcL=H.el('label',{style:{fontSize:'12.5px',color:'var(--muted)',marginRight:'10px'}},c,'Questions from ');var src=H.el('select',null,srcL);[['past','Past papers (original images)'],['quick','Built-in quick checks'],['both','Both']].forEach(function(o){var op=document.createElement('option');op.value=o[0];op.textContent=o[1];src.appendChild(op)});
+  var srcL=H.el('label',{style:{fontSize:'12.5px',color:'var(--muted)',marginRight:'10px'}},c,'Questions from ');var src=H.el('select',null,srcL);[['past','Past papers (original images)'],['quick','Built-in quick checks'],['gen','Generated practice (new numbers, Physics Module 6 so far)'],['both','Everything']].forEach(function(o){var op=document.createElement('option');op.value=o[0];op.textContent=o[1];src.appendChild(op)});
   var msg=H.el('p',{'class':'note',style:{color:'var(--bad)'}},view);
   var exL=H.el('label',{style:{fontSize:'12.5px',color:'var(--muted)',marginRight:'10px'}},c,'<input type="checkbox" id="examMode"> Exam mode (solutions locked)');
-  H.button(c,'Generate paper',function(){var sel={},tt={};boxes.forEach(function(i){if(i.checked){sel[i.dataset.t]=1;tt[i.parentNode.textContent.replace(/\s*\(\d+\)\s*$/,'').trim().toLowerCase()]=1}});var want=src.value,note='';
-   function build(w){var base=allQs().filter(function(p){return !p._ref&&(w==='both'||(w==='past'?p._local:!p._local))});if(!Object.keys(sel).length)return base; /* nothing ticked: draw from everything in the subjects you study */
+  H.button(c,'Generate paper',function(){var go=this;if(!go._tried&&(src.value==='gen'||src.value==='both')&&HSC.loadGenQuestions&&!Object.keys(byId).some(function(k){return byId[k]._gen})){msg.textContent='Loading generated questions…';Promise.all(SUBS.map(function(s){return HSC.loadGenQuestions(s)})).then(function(){go._tried=true;if(!Object.keys(byId).some(function(k){return byId[k]._gen})&&src.value==='gen')msg.textContent='Generated questions could not be loaded'+(HSC.genStatus&&HSC.genStatus.error?' ('+HSC.genStatus.error+')':'')+'. Open the site through a web server (for example python3 -m http.server), not by double-clicking index.html, and check that data/gen/ exists.';else{msg.textContent='';go.click()}go._tried=false});return}var sel={},tt={};boxes.forEach(function(i){if(i.checked){sel[i.dataset.t]=1;tt[i.parentNode.textContent.replace(/\s*\(\d+\)\s*$/,'').trim().toLowerCase()]=1}});var want=src.value,note='';
+   function build(w){var base=allQs().filter(function(p){return !p._ref&&(w==='both'||(w==='past'?p._local:w==='gen'?p._gen:(!p._local&&!p._gen)))});if(!Object.keys(sel).length)return base; /* nothing ticked: draw from everything in the subjects you study */
    return base.filter(function(p){return sel[p._topic.id]||(p._local&&tt[p._topic.title.toLowerCase()])})}
    var pool=build(want);
    /* Software Engineering has no published NESA question papers (only reference marking guidelines), so "past papers" can be empty: fall back to quick checks. */
@@ -228,6 +228,9 @@
    msg.textContent='';pool.sort(function(){return Math.random()-.5});showPaper(pool.slice(0,nn.value),'Practice paper ('+Math.min(nn.value,pool.length)+' questions)',{exam:$('examMode').checked});
    if(note){var w=view.querySelector('.paper');if(w){var nd=document.createElement('div');nd.className='note noprint';nd.textContent=note;w.insertBefore(nd,w.children[1]||null)}}});
  };
+ /* "Generated practice" shortcut: opens the builder with the generated source preselected */
+ (function(){var m=document.getElementById('fabM'),b=$('bPaper');if(!m||!b)return;var g=document.createElement('button');g.id='bGen';g.textContent='🎲 Generated practice';m.insertBefore(g,b.nextSibling);
+  g.onclick=function(){if(HSC.loadGenQuestions)HSC.loadGenQuestions('physics');b.onclick();var sel=view.querySelector('select');if(sel)sel.value='gen';if(!Object.keys(byId).some(function(k){return byId[k]._gen}))H.el('p',{'class':'note'},view,'Generated questions are still loading or are unavailable offline. Reopen this in a moment.')}})();
  $('bWeak').onclick=function(){
   closeAll();var ids=Object.keys(log).filter(function(k){return log[k]>1&&byId[k]});
   if(!ids.length){view.innerHTML='';H.el('h1',{'class':'page'},view,'Weak spots');H.el('p',{'class':'note'},view,'Nothing logged yet. Open a Quick Check, show the solution, then self-mark Partial or Missed — those dot points are collected here.');return}

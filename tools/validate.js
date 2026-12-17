@@ -120,6 +120,10 @@ Object.keys(noText).forEach(k => warn.push('past-paper text search does not cove
 const g = cp.spawnSync(process.execPath, [path.join(__dirname, 'predeploy.js'), '--check'], { encoding: 'utf8' });
 if (g.status) bad(g.stderr.trim());
 
+/* 6. generated questions (data/gen) */
+const gv = cp.spawnSync(process.execPath, [path.join(__dirname, 'validate-gen.js')], { encoding: 'utf8' });
+if (gv.status) bad((gv.stderr || gv.stdout).trim());
+
 warn.length && console.warn('warnings (' + warn.length + '):\n  ' + warn.slice(0, 15).join('\n  ') + (warn.length > 15 ? '\n  …' : ''));
 if (errs.length) { console.error('\n' + errs.length + ' problem(s):\n' + errs.map(e => ' - ' + e).join('\n')); process.exit(1); }
 console.log('validate: OK (' + jsAll.length + ' JS files, manifest, shell, images, generated files)');

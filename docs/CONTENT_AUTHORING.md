@@ -160,3 +160,13 @@ Goal: add dot point 3 to topic `s1a-t1`.
 | New paper | `data/img/<paper>/…`, entry in `data/meta-<subject>.js`, `data/files.json`, `data/qtext.json` | `?h=` hashes, `info.papers/questions`, `VER`, `SHELL` |
 | Replaced image (same name) | the file | new `?h=` in meta and files.json: users get the new image |
 | New subject | `HSC.subjects` (core.js), `SUBJ` in index.html, `SUBJN`/`FS` formulas in extras.js, `NAMES` in features.js, `SUBJ_ORDER` in app.js, CSS colour var, `SUBJECTS` and `SUBJ_PREFIX` in tools/predeploy.js | everything |
+
+## 13. Generated questions (`tools/gen`)
+
+Deterministic, parameterised question families with client-side SVG figures. All answers are computed in JS from the sampled params; no LLM and no external content.
+
+- **Contract** (`tools/gen/schema.js`): `makeQuestion({ id, subject, module, topic, dotPoint, family, marks, stem, params, answer, steps, criteria, figure, solution })` returns an object whose `check` is the normal `{ q, marks, steps, solution, criteria, visual }` shape plus `_gen`, `_family`, `_subject`, `_module`, `_topic`, `_dotPoint`. `validateQuestion` rejects an empty stem, `marks` ≠ sum of `criteria`, a missing `answer`, a missing/unknown `figure.type`, or a `dotPoint` that is not a dot point id. `dedupeKey` = `family:JSON(params)`. `rng(seed)` is mulberry32.
+- **Figures** (`tools/gen/figures.js`): pure SVG-string functions, `figure = { type, spec }`. Types today: `coil_in_field`, `wire_in_field`, `trapezium_rule`.
+- **Add a family**: create or extend `tools/gen/families/<subject>-<moduleId>.js` exporting `{ id, subject, moduleId, module, topic, dotPoint, generate(rng, n) }` (`dotPoint` must be a real built-in dot point id; it decides the topic the question appears under in the paper builder). Add a renderer to `figures.js` and its name to `FIGURE_TYPES` if you need a new diagram. Register the family in `tools/gen/run.js`, then `node tools/gen/run.js --seed 12345 --n 40` and `node tools/validate-gen.js`. Commit the regenerated `data/gen/*.json`.
+- **Runtime**: `js/gen-client.js` fetches `data/gen/index.json` and `data/gen/<subject>-<moduleId>.json` lazily for the chosen subjects and registers each question as `G:<family>:<n>` in `HSC.byId`, so the paper builder (as a built-in quick check), weak spots and SRS use it. It is a soft-loaded script, and generated JSON and `tools/gen/figures.js` are fetched on demand. They are **never** in the service-worker `SHELL`; offline before first load they are simply absent.
+- CI: `tools/validate.js` runs `tools/validate-gen.js` on every push.
