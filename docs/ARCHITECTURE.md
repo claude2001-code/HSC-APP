@@ -92,7 +92,7 @@ For each point card: header + "Mark as understood" → stepper → 1 Overview (`
 - `js/detail/s3-part2.js` does not exist; `HSC_MANIFEST.detail.s3` lists only `part1` (intentional, generated from the tree).
 - `data/qtext.json` has no entries for `2017-engineering` and `2018-engineering`, so keyword search matches only their metadata (`tools/validate.js` lists them in `KNOWN_NO_QTEXT`). Software papers are reference-only and have no printed question text.
 - 21 legacy point ids in `e2b` and `s2b` do not start with their topic id. Cosmetic: never rename (they key progress and detail).
-- `c6a-t1-1`, `c6a-t1-2`: quick-check criteria marks do not sum to `check.marks` (content bug; validate warns).
+- `c6a-t1-1`, `c6a-t1-2`: criteria are tiered alternatives (full/partial rows), so their marks do not sum to `check.marks`; intentional, validate warns.
 - Old 2017/2018 science papers (previous syllabus) are not included.
 - `hsc-img-v3` migration in `extras.js` (~line 162) exists only to drop stale preloaded copies from the imported library; it can be deleted once no user has older data.
 - Imported papers and ink live in `localStorage` (about 5 MB); heavy image imports may not persist (the user is told via a toast).
