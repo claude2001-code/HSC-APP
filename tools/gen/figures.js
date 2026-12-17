@@ -12,17 +12,19 @@
   function text(x, y, s, col, anchor) { return '<text x="' + n(x) + '" y="' + n(y) + '" text-anchor="' + (anchor || 'start') + '" style="fill:' + (col || 'currentColor') + ';stroke:none">' + s + '</text>'; }
   function rad(d) { return d * Math.PI / 180; }
 
+  /* angleDeg = angle between B and the coil's normal. 0 (the exam case) is drawn face-on with B into the page; other angles are a side view with the coil tilted. */
   function coil_in_field(s) {
-    var th = rad(s.angleDeg || 0), w = 12 + 70 * Math.abs(Math.sin(th)), cx = 190, h = 90, o = '';
-    o += open('Coil of N turns, area A, in a changing uniform magnetic field B');
-    for (var y = 40; y <= 200; y += 32) o += arrow(30, y, 110, y, ACC, 1.8) + arrow(270, y, 335, y, ACC, 1.8);
-    o += text(24, 24, 'B', ACC);
-    o += '<rect x="' + n(cx - w / 2) + '" y="' + n(120 - h / 2) + '" width="' + n(w) + '" height="' + h + '" rx="3" style="stroke:currentColor;fill:rgba(122,162,255,.12)" stroke-width="2.4"/>';
-    o += '<rect x="' + n(cx - w / 2 + 6) + '" y="' + n(120 - h / 2 + 6) + '" width="' + n(Math.max(w - 12, 2)) + '" height="' + (h - 12) + '" rx="2" stroke-dasharray="3 3" style="stroke:' + MUT + '"/>';
-    o += arrow(cx, 120, cx + 46, 120, FRC, 2.2) + text(cx + 50, 124, 'n', FRC);
-    o += '<path d="M' + (cx + 60) + ' 70 A 40 40 0 0 1 ' + (cx + 60) + ' 36" style="stroke:' + TEN + '"/>' + arrow(cx + 60, 38, cx + 56, 33, TEN, 1.6);
-    o += text(cx - 40, 22, 'N = ' + n(s.turns) + ' turns', 'currentColor') + text(cx - 40, 212, 'A = ' + n(s.areaCm2) + ' cm²', 'currentColor');
-    o += text(36, 232, 'B changing at ' + (Math.round(s.dBdt * 1000) / 1000) + ' T/s', ACC);
+    var th = +s.angleDeg || 0, o = open('Coil of N turns, area A, in a changing uniform magnetic field B'), i, j;
+    var cx = 180, cy = 118, lab = 'N = ' + n(s.turns) + ' turns';
+    if (th < 5) {
+      for (i = 0; i < 4; i++) for (j = 0; j < 7; j++) { var x = 40 + j * 46, y = 36 + i * 52; o += '<circle cx="' + x + '" cy="' + y + '" r="7" style="stroke:' + ACC + '" stroke-width="1.2"/>' + line(x - 4, y - 4, x + 4, y + 4, ACC, 1.2) + line(x - 4, y + 4, x + 4, y - 4, ACC, 1.2); }
+      for (i = 0; i < 3; i++) o += '<rect x="' + (112 + i * 6) + '" y="' + (64 + i * 6) + '" width="' + (136 - i * 12) + '" height="' + (108 - i * 12) + '" rx="6" style="stroke:currentColor;fill:' + (i ? 'none' : 'var(--bg,#0f141d)') + '" stroke-width="' + (i ? 1.2 : 2.4) + '"/>';
+      o += text(cx, cy + 6, 'A = ' + n(s.areaCm2) + ' cm²', 'currentColor', 'middle') + text(cx, 22, lab, 'currentColor', 'middle') + text(cx, 230, 'B into the page, increasing at ' + (Math.round(s.dBdt * 1000) / 1000) + ' T/s', ACC, 'middle');
+      return o + '</svg>';
+    }
+    for (i = 0; i < 6; i++) o += arrow(24, 36 + i * 34, 120, 36 + i * 34, ACC, 1.8) + arrow(240, 36 + i * 34, 336, 36 + i * 34, ACC, 1.8);
+    o += text(24, 22, 'B', ACC) + '<g transform="rotate(' + n(th) + ' ' + cx + ' ' + cy + ')"><rect x="' + (cx - 7) + '" y="' + (cy - 55) + '" width="14" height="110" rx="3" style="stroke:currentColor;fill:rgba(122,162,255,.15)" stroke-width="2.4"/>' + arrow(cx, cy, cx + 50, cy, FRC, 2.2) + text(cx + 54, cy + 4, 'n', FRC) + '</g>';
+    o += text(cx, 14, lab + ', A = ' + n(s.areaCm2) + ' cm²', 'currentColor', 'middle') + text(24, 232, 'θ = ' + n(th) + '° between B and n', MUT);
     return o + '</svg>';
   }
 
@@ -33,8 +35,9 @@
     for (var y = 36; y <= 212; y += 44) o += arrow(24, y, 340, y, ACC, 1.4);
     o += text(26, 28, 'B = ' + (Math.round(s.fieldT * 100) / 100) + ' T', ACC);
     var x1 = cx - dx, y1 = cy - dy, x2 = cx + dx, y2 = cy + dy; if (rev) { var t = x1; x1 = x2; x2 = t; t = y1; y1 = y2; y2 = t; }
-    o += line(x1, y1, x2, y2, 'currentColor', 5) + arrow(cx, cy, cx + (x2 - x1) * 0.3, cy + (y2 - y1) * 0.3, 'currentColor', 3);
-    o += text(cx + (x2 - x1) * 0.3 + 6, cy + (y2 - y1) * 0.3 - 6, 'I = ' + n(s.currentA) + ' A');
+    var ux = (x2 - x1) / (2 * len), uy = (y2 - y1) / (2 * len), px = uy * 20, py = -ux * 20; /* unit direction, and a perpendicular offset so the current arrow sits beside the wire */
+    o += line(x1, y1, x2, y2, 'currentColor', 5) + arrow(cx + px - ux * 34, cy + py - uy * 34, cx + px + ux * 34, cy + py + uy * 34, 'currentColor', 3);
+    o += text(cx + px + ux * 34 + (ux >= 0 ? 6 : -6), cy + py + uy * 34 - 4, 'I = ' + n(s.currentA) + ' A', 'currentColor', ux >= 0 ? 'start' : 'end');
     o += '<path d="M' + n(cx + 36) + ' ' + cy + ' A 36 36 0 0 0 ' + n(cx + 36 * Math.cos(th)) + ' ' + n(cy - 36 * Math.sin(th)) + '" style="stroke:' + MUT + '"/>' + text(cx + 42, cy - 8, n(s.angleDeg) + '°', MUT);
     /* force is perpendicular to the page: forward current -> into page (x), reverse -> out of page (dot) */
     var fx = 300, fy = 170;
@@ -44,23 +47,7 @@
     return o + '</svg>';
   }
 
-  function trapezium_rule(s) {
-    var X = s.x, F = s.f, G = s.g, x0 = 44, x1 = 330, y0 = 200, y1 = 24, xmin = X[0], xmax = X[X.length - 1], ymax = Math.max.apply(null, F) * 1.15 || 1;
-    function px(v) { return x0 + (v - xmin) / (xmax - xmin || 1) * (x1 - x0 - 10); }
-    function py(v) { return y0 - v / ymax * (y0 - y1); }
-    var o = open('Region between two curves f and g split into trapezium strips'), i, pf = [], pg = [];
-    o += line(x0, y0, x1, y0) + line(x0, y0, x0, y1) + text(x1 - 4, y0 + 18, 'x', 'currentColor', 'end') + text(x0 - 8, y1 + 4, 'y', 'currentColor', 'end');
-    for (i = 0; i < X.length; i++) { pf.push(n(px(X[i])) + ',' + n(py(F[i]))); pg.push(n(py(G[i]))); }
-    var poly = pf.join(' ') + ' ' + X.map(function (v, k) { return n(px(v)) + ',' + n(py(G[k])); }).reverse().join(' ');
-    o += '<polygon points="' + poly + '" style="fill:' + ACC + ';fill-opacity:.22;stroke:none"/>';
-    for (i = 0; i < X.length; i++) { o += line(px(X[i]), py(F[i]), px(X[i]), py(G[i]), MUT, 1, '3 3') + line(px(X[i]), y0, px(X[i]), y0 + 5) + text(px(X[i]), y0 + 18, n(X[i]), 'currentColor', 'middle'); }
-    o += '<polyline points="' + pf.join(' ') + '" style="stroke:' + FRC + '" stroke-width="2.2"/>';
-    o += '<polyline points="' + X.map(function (v, k) { return n(px(v)) + ',' + n(py(G[k])); }).join(' ') + '" style="stroke:' + TEN + '" stroke-width="2.2"/>';
-    o += text(px(X[X.length - 1]) - 4, py(F[F.length - 1]) - 8, 'f(x)', FRC, 'end') + text(px(X[X.length - 1]) - 4, py(G[G.length - 1]) + 16, 'g(x)', TEN, 'end');
-    o += text(x0 + 6, y1 + 4, (s.strips || X.length - 1) + ' strips', MUT);
-    return o + '</svg>';
-  }
-  var api = { coil_in_field: coil_in_field, wire_in_field: wire_in_field, trapezium_rule: trapezium_rule };
+  var api = { coil_in_field: coil_in_field, wire_in_field: wire_in_field };
   api.render = function (fig) { if (!fig || !Object.prototype.hasOwnProperty.call(api, fig.type) || fig.type === 'render') throw new Error('unknown figure type'); return api[fig.type](fig.spec); };
   return api;
 });

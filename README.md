@@ -35,6 +35,9 @@ node tools/validate.js     # syntax, manifest, schemas, files, images, generated
 
 CI runs `node tools/validate.js` on every push (`.github/workflows/validate.yml`). `vercel.json` sets cache headers (see [docs/OFFLINE_AND_CACHING.md](docs/OFFLINE_AND_CACHING.md)).
 
+## Generated practice questions
+Physics Module 6 has deterministic generated questions with diagrams (`tools/gen`, data in `data/gen`, lazy-loaded, not in the offline shell). Regenerate with `node tools/gen/run.js --seed 12345 --n 40`; do not change the committed seed (see `docs/CONTENT_AUTHORING.md` §13).
+
 ## Documentation index
 
 Start with [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Everyone changing the code should read [CLAUDE.md](CLAUDE.md) first.

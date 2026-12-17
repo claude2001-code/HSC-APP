@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Generator polish (gen-alpha-2)
+- Removed `trapezium_rule` (a maths question under Physics Module 6); the Physics bank is now `faraday_coil` and `magnetic_force_wire` only (80 questions, ~90 KB).
+- Question ids are now `G:s<seed>:<family>:<n>`; generated JSON has no timestamp (byte-reproducible).
+- `tools/validate-gen.js` checks the dot point against subject, module and topic, and recomputes every answer independently.
+- Coil figure redrawn (no stray arc, face-on view at 0°); wire stem wording depends on the angle; clearer Faraday steps.
+- Paper builder controls wrap cleanly; "Generated practice" works with nothing ticked and explains empty selections.
+- Smoke test covers generated questions (registry, builder, figure, solution).
+
 ### Fix pass (PR 3)
 - Smoke test now also checks that every sidebar module header shows a progress ring and that opening a dot point renders its "In depth" detail section.
 - Progress ticks and the sidebar open-state now write through `HSC.store.set`; remaining raw writes are listed as exemptions in `docs/DATA_AND_STORAGE.md` and `CLAUDE.md`.

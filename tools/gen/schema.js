@@ -1,6 +1,6 @@
 /* Generator contract + validation. Plain Node/browser-safe CommonJS, no dependencies. See docs/CONTENT_AUTHORING.md §13. */
 'use strict';
-var FIGURE_TYPES = ['coil_in_field', 'wire_in_field', 'trapezium_rule'];
+var FIGURE_TYPES = ['coil_in_field', 'wire_in_field'];
 var DOT_RE = /^[a-z]\d+[a-z]?-t\d+-\d+$/;
 
 /* mulberry32: same seed -> same sequence, on every JS engine */

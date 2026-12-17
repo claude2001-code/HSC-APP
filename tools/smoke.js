@@ -18,6 +18,13 @@ const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split
   await pg.click('#bTools'); await pg.click('#bPaper'); await pg.click('summary:text-is("Software Engineering")');
   await pg.click('button:has-text("Generate paper")'); await pg.waitForSelector('.paper');
   if (!(await pg.$$eval('.paper details.sol', e => e.length))) fail('software paper is empty');
+  // generated questions: registered in the shared registry, offered by the builder with nothing ticked, rendered with a figure and a solution
+  await pg.waitForFunction(() => Object.keys(HSCX.byId).some(k => k.indexOf('G:') === 0), null, { timeout: 15000 }).catch(() => fail('generated questions were not registered in HSCX.byId'));
+  await pg.click('#bTools'); await pg.click('#bPaper'); await pg.selectOption('#view select', 'gen'); await pg.click('button:has-text("Generate paper")');
+  await pg.waitForSelector('#view .paper .q', { timeout: 10000 }).catch(() => fail('generated paper did not render'));
+  if (!(await pg.$$eval('#view .paper .genfig svg', e => e.length))) fail('generated question has no figure');
+  await pg.click('#view .paper details.sol > summary');
+  if (!/Answer/.test(await pg.$eval('#view .paper details.sol', e => e.textContent))) fail('generated solution not shown');
   // sidebar progress rings render for every module header
   const rings = await pg.$$eval('#nav .mod > .mh svg.ring', e => e.length), mods = await pg.$$eval('#nav .mod', e => e.length);
   if (!mods || rings < mods) fail('sidebar module rings missing (' + rings + '/' + mods + ')');
