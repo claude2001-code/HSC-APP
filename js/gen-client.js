@@ -17,13 +17,13 @@
       check: { q: c.q + '<div class="genfig" style="max-width:380px;margin:8px 0">' + fig + '</div>', marks: c.marks, steps: c.steps, solution: c.solution, criteria: c.criteria, visual: { html: fig, init: function () { /* static figure */ } } } };
   }
   HSC.loadGenQuestions = function (subject) {
-    return (idx || (idx = getJson('data/gen/index.json'))).then(function (list) {
+    HSC.genStatus = { state: 'loading', error: '' };
+    return (idx || (idx = getJson('data/gen/index.json').catch(function (e) { idx = null; throw e; }))).then(function (list) {
       var files = {}; list.forEach(function (e) { if (e.subject === subject && e.file) files[e.file] = 1; });
       return Promise.all(Object.keys(files).filter(function (f) { return !loaded[f]; }).map(function (f) {
-        loaded[f] = 1;
-        return Promise.all([getJson('data/gen/' + f), figures()]).then(function (r) { r[0].questions.forEach(function (q) { try { register(q, r[1]); } catch (e) {} }); });
+        return Promise.all([getJson('data/gen/' + f), figures()]).then(function (r) { loaded[f] = 1; r[0].questions.forEach(function (q) { try { register(q, r[1]); } catch (e) {} }); });
       }));
-    }).then(function () { window.dispatchEvent(new Event('hsc-gen-loaded')); }, function () { /* offline or not generated: ignore */ });
+    }).then(function () { HSC.genStatus = { state: 'ready', error: '' }; window.dispatchEvent(new Event('hsc-gen-loaded')); }, function (e) { /* offline or not generated: stay silent at startup, the builder reports it */ HSC.genStatus = { state: 'failed', error: String(e && e.message || e) }; });
   };
   (window.HSC_SUBJECTS || []).forEach(function (s) { HSC.loadGenQuestions(s); });
 })();
