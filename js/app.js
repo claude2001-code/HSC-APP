@@ -156,16 +156,10 @@
     $('prevBtn').disabled = flat.indexOf(p) <= 0; $('nextBtn').disabled = flat.indexOf(p) >= flat.length-1;
   }
   HSC.go = go;
-  document.body.classList.add('focus'); (function(){ var fb=$('focusBtn'); if (fb) fb.style.display='none'; })();
+  /* One dot point at a time is the only layout: the .focus class drives it (there is no toggle). */
+  document.body.classList.add('focus');
   $('prevBtn').onclick = function(){ if (!cur) return; var i = flat.indexOf(cur); if (i>0) go(flat[i-1].id); };
   $('nextBtn').onclick = function(){ if (!cur){ if (flat[0]) go(flat[0].id, true); return; } var i = flat.indexOf(cur); if (i<flat.length-1) go(flat[i+1].id); };
-  // track which card is in view to update 'cur'
-  main.addEventListener('scroll', function(){
-    if (!curTopic || document.body.classList.contains('focus')) return; var best = null, bestY = -1e9;
-    view.querySelectorAll('.card').forEach(function(c){ var r = c.getBoundingClientRect(); if (r.top < 140 && r.top > bestY){ bestY = r.top; best = c; } });
-    if (best){ var id = best.id.slice(3); if (!cur || cur.id !== id){ cur = byId[id]; history.replaceState(null,'','#'+id); nav.querySelectorAll('.dp').forEach(function(d){ d.classList.toggle('active', d.getAttribute('data-id')===id); }); } }
-  }, {passive:true});
-
   /* ---- home ---- */
   function home(){
     cur = null; curTopic = null; history.replaceState(null,'',location.pathname+location.search); view.innerHTML='';
@@ -193,7 +187,9 @@
   $('resetBtn').onclick = function(){ if (confirm('Clear all “understood” ticks?')){ done = {}; save(); if (curTopic){ var c=cur; curTopic=null; go(c?c.id:flat[0].id); } else home(); renderNav(); } };
 
   /* ---- search ---- */
-  var sIndex = flat.map(function(p){ return { p:p, title:strip(p.title).toLowerCase(), body:(strip(p.syllabus)+' '+strip(p.intuition)+' '+strip(p.formula)+' '+strip(p.trap)+' '+p._topic.title+' '+p._mod.title).toLowerCase() }; });
+  /* "In depth", key terms, approach steps and exam notes are searchable too (detail files are loaded before app.js) */
+  function detailText(id){ var D=(HSC.detail||{})[id]; if(!D) return ''; return strip((D.more||'')+' '+(D.terms||[]).map(function(t){return t[0]+' '+t[1]}).join(' ')+' '+(D.steps||[]).join(' ')+' '+(D.exam||'')); }
+  var sIndex = flat.map(function(p){ return { p:p, title:strip(p.title).toLowerCase(), body:(strip(p.syllabus)+' '+strip(p.intuition)+' '+strip(p.formula)+' '+strip(p.trap)+' '+detailText(p.id)+' '+p._topic.title+' '+p._mod.title).toLowerCase() }; });
   var sInput = $('search'), sTimer = null, preSearch = null;
   sInput.addEventListener('input', function(){ clearTimeout(sTimer); sTimer = setTimeout(doSearch, 120); });
   sInput.addEventListener('keydown', function(e){ if (e.key==='Escape'){ sInput.value=''; doSearch(); sInput.blur(); } if (e.key==='Enter'){ var f = view.querySelector('.results .r'); if (f) f.click(); } });

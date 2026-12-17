@@ -28,7 +28,7 @@ button,input,select,textarea{font-family:var(--serif)}
 .vis{border:1px solid #262626;border-radius:3px}
 
 /* ===== uniform buttons ===== */
-.ubtn,.btn,.tbtn,.pager button,.seg button,.cdchip,.topicnav button,#homeBack,#homeGo,.penbar button,.menu>button.ubtn,.tp-x,#focusBtn,.understood{
+.ubtn,.btn,.tbtn,.pager button,.seg button,.cdchip,.topicnav button,#homeBack,#homeGo,.penbar button,.menu>button.ubtn,.tp-x,.understood{
   font:500 15px var(--serif);color:var(--fg);background:var(--panel);border:1px solid var(--line2);border-radius:3px;padding:9px 18px;cursor:pointer;transition:border-color .15s,background .15s,color .15s;box-shadow:none}
 .ubtn:hover,.btn:hover,.tbtn:hover,.pager button:hover:not(:disabled),.seg button:hover,.cdchip:hover,.topicnav button:hover,#homeBack:hover,.penbar button:hover{border-color:var(--fg);background:var(--panel2)}
 .ubtn.primary,#homeGo,.seg button.on,.btn.pri{background:var(--cta);color:var(--ctaT);border-color:var(--cta)}

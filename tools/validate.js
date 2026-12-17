@@ -77,6 +77,8 @@ else {
     });
   });
   if (idOdd) warn.push(idOdd + ' point ids do not start with their topic id (legacy in e2b and s2b; ids are keys for detail files and saved progress, never rename)');
+  const missing = Object.keys(all).filter(k => !dkeys[k]);
+  if (missing.length) bad(missing.length + ' dot points have no HSC.detail entry (In depth/Key terms/approach/exam would not render): ' + missing.slice(0, 8).join(', ') + (missing.length > 8 ? ', …' : ''));
   Object.keys(dkeys).forEach(k => { if (!all[k]) bad('detail entry "' + k + '" matches no dot point id'); });
 }
 

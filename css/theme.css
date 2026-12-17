@@ -175,7 +175,6 @@ table.crit th{background:var(--panel2)}
 .lfoot{display:grid;grid-template-columns:var(--gut) 1fr;gap:0 20px;padding-top:34px}
 .lnext{grid-column:2;justify-self:start;background:var(--fg);color:var(--bg);border:0;border-radius:999px;padding:12px 24px;font:600 15px var(--sans);cursor:pointer}
 .lnext:hover{background:var(--accent);color:#fff}
-#focusBtn{white-space:nowrap;background:none;border:1px solid var(--line2);border-radius:8px;padding:5px 11px;cursor:pointer;font-size:13px;color:var(--fg2)}
 @media (max-width:1000px){
   .card{--gut:0px}
   .card-h{grid-template-columns:1fr;}
@@ -187,7 +186,6 @@ table.crit th{background:var(--panel2)}
   .lfoot{grid-template-columns:1fr}.lnext{grid-column:1;width:100%;padding:15px}
   .card-h h2{font-size:25px}
   .s-idea .intuit{font-size:18.5px}
-  #focusBtn{padding:8px 10px;font-size:12px}
   .pager button{padding:8px 10px}
 }
 @media (max-width:560px){.crumbs{display:none}#top{gap:6px}.pager{display:flex;gap:4px;margin-left:auto}}
