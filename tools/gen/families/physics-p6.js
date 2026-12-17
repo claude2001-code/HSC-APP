@@ -56,9 +56,11 @@ var trap = Object.assign({ id: 'trapezium_rule', topic: 'Electromagnetic Inducti
       var h = f.map(function (v, k) { return Math.round(v * 10) - Math.round(g[k] * 10); }), A10 = 0, parts = [];
       for (i = 0; i < 3; i++) { var w = Math.round((xs[i + 1] - xs[i]) * 10); A10 += w * (h[i] + h[i + 1]) / 2; parts.push('(' + (w / 10) + ')(' + h[i] / 10 + ' + ' + h[i + 1] / 10 + ')/2'); }
       var area = A10 / 100, ans = area.toFixed(3);
-      var tbl = '<table><tr><th>x</th>' + xs.map(function (v) { return '<td>' + v + '</td>'; }).join('') + '</tr><tr><th>f(x)</th>' + f.map(function (v) { return '<td>' + v + '</td>'; }).join('') + '</tr><tr><th>g(x)</th>' + g.map(function (v) { return '<td>' + v + '</td>'; }).join('') + '</tr></table>';
+      var cell = 'style="border:1px solid var(--line2,#444);padding:4px 12px;text-align:center"', head = 'style="border:1px solid var(--line2,#444);padding:4px 12px;text-align:left;background:var(--panel2,#1a1f2b);font-weight:600"';
+      function row(l, a) { return '<tr><th ' + head + '>' + l + '</th>' + a.map(function (v) { return '<td ' + cell + '>' + v + '</td>'; }).join('') + '</tr>'; }
+      var tbl = '<div style="overflow-x:auto;margin:8px 0"><table style="border-collapse:collapse;min-width:260px">' + row('x', xs) + row('f(x)', f) + row('g(x)', g) + '</table></div>';
       return S.makeQuestion({ id: id, subject: 'physics', module: MOD, topic: 'Electromagnetic Induction', dotPoint: 'p6b-t1-1', family: 'trapezium_rule', marks: 4,
-        stem: 'Two curves f(x) and g(x), with f(x) &gt; g(x), bound a region (for example the area between two plotted quantities in a flux or induction analysis). Their values are tabulated below.<br>' + tbl + 'Use the trapezium rule with the three strips given by these four x-values to estimate the area between the curves. Give your answer to 3 decimal places.',
+        stem: 'The values of two functions, f(x) and g(x), are given in the table below. Over this interval f(x) &gt; g(x), so the curves enclose a region between them.' + tbl + 'Use the trapezium rule with the three strips given by these four x-values to estimate the area between the curves. Give your answer to 3 decimal places.',
         params: { x: xs, f: f, g: g, strips: 3 }, answer: { value: area, unit: 'square units', text: ans },
         steps: ['Height of the region at each x: h = f − g = ' + h.map(function (v) { return v / 10; }).join(', ') + '.', 'Each strip: ½ × width × (h<sub>left</sub> + h<sub>right</sub>) (widths are unequal).', 'Area ≈ ' + parts.join(' + ') + '.', '<b>Area ≈ ' + ans + '</b> square units.'],
         solution: '<b>Answer: ' + ans + '</b>',
