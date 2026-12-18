@@ -32,6 +32,7 @@
     });
     var all = flat.length, dn = flat.filter(function(p){return done[p.id];}).length;
     $('totalProg').textContent = dn+' / '+all+' dot points understood';
+    var rg = $('brandRing'); if (rg) { var pc = all ? Math.round(dn/all*100) : 0; rg.title = dn+' / '+all+' understood. Open progress.'; rg.setAttribute('aria-label', pc+'% understood. Open progress'); rg.lastChild.textContent = pc+'%'; var fg = rg.querySelector('.fg'); fg.setAttribute('stroke-dasharray', (all ? dn/all*100 : 0)+' 100'); fg.style.opacity = dn ? 1 : 0; }
   }
   /* ---- sidebar nav ---- */
   var openMods = {}; try { openMods = JSON.parse(localStorage.getItem(LS+'-open')||'{}'); } catch(e){}

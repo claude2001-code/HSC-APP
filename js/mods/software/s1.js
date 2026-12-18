@@ -64,12 +64,12 @@
             ['Installation','Secure configuration; remove default accounts; signed installers; encrypted channels.','Deployed system'],
             ['Maintenance','Apply patches, monitor logs, respond to vulnerability reports, update dependencies.','Patched releases']];
           var cur=0, s=H.svg(root,720,310), g=H.svgEl(s,'g'), ctl=H.controls(root), ro=H.readout(root), bug=0;
-          var sl=H.slider(ctl,{label:'Stage',min:1,max:8,step:1,value:1,fmt:function(v){return STG[v-1][0];},onInput:function(v){cur=v-1;draw();}});
+          var sl={value:1};
           H.slider(ctl,{label:'A requirements flaw is found at stage',min:1,max:8,step:1,value:1,fmt:function(v){return v+'. '+STG[v-1][0];},onInput:function(v){bug=v-1;draw();}});
           function draw(){ H.clear(g); var C=H.colors;
             STG.forEach(function(st,i){ var x=20+(i%4)*174, y=i<4?16:92, on=i===cur;
               var b=box(H,g,x,y,160,62,[(i+1)+'. '+st[0]],on?C.accent:(i<cur?C.c3:C.line2),{bold:on,fill:on?'#162235':BG,size:12.5});
-              H.svgEl(g,'rect',{x:x,y:y,width:160,height:62,rx:8,fill:'transparent',style:'cursor:pointer'}).addEventListener('click',function(){cur=i;sl.value=i+1;draw();});
+              H.hit(g,x,y,160,62,(i+1)+'. '+st[0],function(){cur=i;sl.value=i+1;draw();});
               if(i===3||i===7){} else if(i%4!==3) H.arrow(g,x+161,y+31,x+173,y+31,C.muted,1.6);
             });
             H.arrow(g,100,80,100,92,C.muted,0.1);

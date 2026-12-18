@@ -27,7 +27,7 @@
   function adopt(id, label, key) { var b = $(id); b.className = 'pbtn'; b.innerHTML = '<span>' + label + '</span>' + (key ? '<kbd>' + key + '</kbd>' : ''); pb.appendChild(b); var f = b.onclick; b.onclick = function (e) { closePanel(); if (f) f.call(b, e); }; return b; }
   var bDash;
   group('Study');
-  bDash = pitem('Progress', function () { closePanel(); dashboard(); }, 'd'); bDash.id = 'bDash';
+  bDash = $('brandRing'); /* the ring beside the title opens the progress page (no longer a Tools entry) */
   adopt('bLocal', 'Past papers', 'l'); adopt('bPaper', 'Build a practice paper', 'p'); adopt('bWeak', 'Review due questions', 'r');
   group('Reference');
   adopt('bForm', 'Formulas and unit traps', 'f'); adopt('bPad', 'Sketch pad', 's');
@@ -144,7 +144,7 @@
     el('h2', null, w, 'Review schedule');
     el('p', null, w, 'A question you mark Partial or Missed comes back after 1 day. Mark it Full marks and it returns after 3 days, then 7, then it leaves the list. <b>' + today + '</b> due now, <b>' + tom + '</b> in the next day, <b>' + wk + '</b> later this week.');
   }
-  bDash.onclick = dashboard;
+  if (bDash) bDash.onclick = function (e) { e.stopPropagation(); dashboard(); };
 
   /* ---------- export / import ---------- */
   function exportProgress() {
@@ -249,8 +249,21 @@
   /* ---------- mobile bottom nav ---------- */
   var bn = el('nav', null, document.body); bn.id = 'bnav';
   var ic = { lessons: '<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>', papers: '<svg viewBox="0 0 24 24"><path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4"/></svg>', review: '<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v5h5"/></svg>', prog: '<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>', more: '<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>' };
-  [['Lessons', 'lessons', function () { document.body.classList.toggle('navopen'); }], ['Papers', 'papers', function () { $('bLocal').click(); }], ['Review', 'review', function () { $('bWeak').click(); }, 'bnReview'], ['Progress', 'prog', dashboard], ['More', 'more', function () { openMenu(); }]].forEach(function (x) {
+  [['Lessons', 'lessons', function () { document.body.classList.toggle('navopen'); }], ['Papers', 'papers', function () { $('bLocal').click(); }], ['Review', 'review', function () { $('bWeak').click(); }, 'bnReview'], ['More', 'more', function () { openMenu(); }]].forEach(function (x) {
     var b = el('button', null, bn, ic[x[1]] + '<span>' + x[0] + '</span>'); if (x[3]) b.id = x[3]; b.onclick = function (e) { e.stopPropagation(); x[2](); };
   });
+  /* ---------- motion: heavy transitions between non-lesson pages, none inside lessons ---------- */
+  var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!calm) {
+    new MutationObserver(function () {
+      if (view.querySelector('.card') || !view.firstElementChild) return;
+      if (view.dataset.fx === 'in') return;
+      view.dataset.fx = 'in';
+      var kids = view.children, n = Math.min(kids.length, 9);
+      for (var i = 0; i < n; i++) kids[i].style.setProperty('--i', i);
+      setTimeout(function () { delete view.dataset.fx; }, 950);
+    }).observe(view, { childList: true });
+  }
+
   badge();
 })();

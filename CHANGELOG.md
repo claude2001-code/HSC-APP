@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Orange motion restyle
+- New `css/orange.css`: orange accent on warm near-black, dark glossy cards, mono labels. Home screen has a big headline and a slow growing particle ribbon (replaces the swirling symbols), thin corner brackets, and an expanding-circle transition between screens.
+- Progress ring beside the title replaces the Progress entry in Tools and the bottom nav (the ring opens the progress page). New logo.
+- Spring press animation on buttons, magnetic lean on fine pointers, staggered page entrance outside lessons (none inside lessons), squishy custom scrollbar.
+- Paper builder: slider with live summary (questions, marks, minutes, topics) and a wrapping controls row.
+
 ### Fix pass (PR 3)
 - Smoke test now also checks that every sidebar module header shows a progress ring and that opening a dot point renders its "In depth" detail section.
 - Progress ticks and the sidebar open-state now write through `HSC.store.set`; remaining raw writes are listed as exemptions in `docs/DATA_AND_STORAGE.md` and `CLAUDE.md`.

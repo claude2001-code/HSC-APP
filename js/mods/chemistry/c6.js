@@ -73,14 +73,16 @@
             ['Na2CO3','sodium carbonate','weak base (basic salt)','accepts 2 H⁺',11.6,'b']
           ];
           var s=H.svg(root,720,330), g=H.svgEl(s,'g'), c=H.controls(root);
-          var sl=H.slider(c,{label:'Compound',min:0,max:L.length-1,step:1,value:0,fmt:function(v){return L[v][1];},onInput:draw});
+          var sl={value:0};
           var tg=H.toggle(c,{label:'Show',options:[{value:'all',label:'All'},{value:'a',label:'Acids'},{value:'b',label:'Bases'}],value:'all',onChange:draw});
           var ro=H.readout(root);
-          function draw(){ H.clear(g); var i=sl.value, it=L[i];
+          function draw(){ H.clear(g);
             var list=L.filter(function(x){return tg.value==='all'||x[5]===tg.value;});
-            list.forEach(function(x,k){ var y=22+k*29, on=x===it; var col=x[5]==='a'?H.colors.c4:H.colors.c1;
+            var it=L[sl.value]; if(list.indexOf(it)<0){ it=list[0]; sl.value=L.indexOf(it); }
+            list.forEach(function(x,k){ var y=22+k*31, on=x===it; var col=x[5]==='a'?H.colors.c4:H.colors.c1;
               H.svgEl(g,'rect',{x:10,y:y-17,width:270,height:25,rx:6,fill:on?'#1c2636':'transparent',stroke:on?col:'none'});
-              rich(g,H,20,y,chem(x[0],col),{size:14}); txt(g,H,110,y,x[1],{size:12.5,fill:on?H.colors.fg:H.colors.fg2}); });
+              rich(g,H,20,y,chem(x[0],col),{size:14}); txt(g,H,110,y,x[1],{size:12.5,fill:on?H.colors.fg:H.colors.fg2});
+              H.hit(g,10,y-17,270,25,x[1],function(){ sl.value=L.indexOf(x); draw(); }); });
             var col=it[5]==='a'?H.colors.c4:H.colors.c1;
             rich(g,H,320,50,chem(it[0],col),{size:30});
             txt(g,H,320,80,it[1],{size:18,weight:600});
@@ -356,7 +358,7 @@
         visual:{ init:function(root,H){
           var S=[['HCl',1.00],['CH₃COOH',2.88],['NH₄Cl',5.13],['NaCl',7.00],['NaHCO₃',8.3],['NH₃',11.13],['Na₂CO₃',11.6],['NaOH',13.00]];
           var s=H.svg(root,720,340), g=H.svgEl(s,'g'), c=H.controls(root);
-          var sl=H.slider(c,{label:'Solution (0.10 mol L⁻¹)',min:0,max:S.length-1,step:1,value:1,fmt:function(v){return S[v][0];},onInput:draw});
+          var sl={value:1};
           var tg=H.toggle(H.controls(root),{label:'Method',options:[{value:'m',label:'pH meter'},{value:'u',label:'Universal indicator'}],value:'m',onChange:draw});
           var ro=H.readout(root);
           function draw(){ H.clear(g); var it=S[sl.value], pH=it[1];
@@ -370,7 +372,8 @@
             txt(g,H,x0+w,y0-145,'pH 7',{size:11,anchor:'end',fill:H.colors.muted});
             S.forEach(function(q,i){ var bw=w/S.length, h=q[1]*20; H.svgEl(g,'rect',{x:x0+i*bw+6,y:y0-h,width:bw-12,height:h,fill:uiColor(q[1]),opacity:i===sl.value?1:0.45,rx:3});
               txt(g,H,x0+i*bw+bw/2,y0+16,q[0],{size:10.5,anchor:'middle',fill:i===sl.value?H.colors.fg:H.colors.muted});
-              txt(g,H,x0+i*bw+bw/2,y0-h-5,q[1].toFixed(1),{size:10.5,anchor:'middle',fill:H.colors.fg2}); });
+              txt(g,H,x0+i*bw+bw/2,y0-h-5,q[1].toFixed(1),{size:10.5,anchor:'middle',fill:H.colors.fg2});
+              H.hit(g,x0+i*bw,y0-150,bw,170,q[0]+' 0.10 mol per litre',function(){ sl.value=i; draw(); }); });
             var note={'NH₄Cl':'NH₄⁺ + H₂O ⇌ NH₃ + H₃O⁺ → acidic salt','NaCl':'neither ion reacts with water → neutral','NaHCO₃':'HCO₃⁻ is amphiprotic; Kb > Ka → slightly basic','Na₂CO₃':'CO₃²⁻ + H₂O ⇌ HCO₃⁻ + OH⁻ → basic salt','CH₃COOH':'weak acid: only ~1% ionised','HCl':'strong acid: fully ionised, [H₃O⁺] = 0.10','NH₃':'weak base: NH₃ + H₂O ⇌ NH₄⁺ + OH⁻','NaOH':'strong base: [OH⁻] = 0.10, pOH 1'}[it[0]];
             ro.innerHTML=note+(tg.value==='m'?' · Calibrate meter with pH 4, 7, 10 buffers; rinse probe with deionised water between samples.':' · Indicator colour is subjective → low precision.');
           }

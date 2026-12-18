@@ -8,9 +8,9 @@ Everything is plain files served as-is: `index.html`, `css/`, `js/`, `data/`. Th
 
 ```
 index.html            shell + inline boot script (subject picker, script loader, error recovery)
-css/                  app.css (layout), theme.css (editorial theme, light mode), lesson.css (lesson cards)
+css/                  app.css (layout), theme.css (editorial theme, light mode), lesson.css (lesson cards), orange.css (orange accent, glossy cards, motion; loaded last)
 js/manifest.js        GENERATED: HSC_MANIFEST {mods, detail, info}
-js/swirl.js           home-screen canvas animation (window.hscSwirl)
+js/swirl.js           home-screen particle ribbon (window.hscSwirl) + expanding-button transition and magnetic buttons (window.hscFx)
 js/core.js            HSC registry, HSC.store, HSC.H drawing/UI helpers, HSC.registerModule
 js/mods/<subject>/<id>.js   lesson content, one file per module (HSC.registerModule({...}))
 js/detail/<id>-part1|part2.js   long-form "In depth" content keyed by dot point id (HSC.detail)
@@ -60,7 +60,8 @@ Switching subjects (`hscHome()` → Continue with a different set) writes `hsc-s
 | `HSC.detail` | js/detail/*.js | `{pointId: {more, terms, steps, exam}}`, merged with `Object.assign`. |
 | `HSCX` | extras.js | extras API: `{byId, showPaper(list,title,opts), locAll(), log, hist(), srs(), closeAll(), view, reindex()}`. features.js and tools.js are built on it. **Ask before changing its shape.** |
 | `window.hscHome()` | index.html | show the subject picker (also bound to key `h`). |
-| `window.hscSwirl` | swirl.js | `start(canvas)` / `stop()` for the picker animation. |
+| `window.hscSwirl` | swirl.js | `start(canvas)` / `stop()` for the picker's particle ribbon (name is historical). |
+| `window.hscFx` | swirl.js | `expand(el, midFn)`: accent circle grows from `el`, `midFn` runs under it. |
 | `window.hscShowStorage / hscShowAbout` | features.js | open the Storage and About screens. |
 | `window.HSC_MISSING` | boot script | list of soft files that failed to load. |
 

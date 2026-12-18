@@ -126,6 +126,12 @@
     Object.defineProperty(api,'value',{get:function(){return parseFloat(inp.value);}, set:function(v){ inp.value=v; show(); }});
     return api;
   };
+  /* invisible click/keyboard target over part of an svg diagram: H.hit(g, x, y, w, h, label, fn) */
+  H.hit = function(parent, x, y, w, h, label, fn){
+    var r = H.svgEl(parent,'rect',{x:x,y:y,width:w,height:h,fill:'transparent',tabindex:0,role:'button','aria-label':label,style:'cursor:pointer;outline-offset:2px'});
+    r.addEventListener('click', fn); r.addEventListener('keydown', function(e){ if (e.key==='Enter' || e.key===' '){ e.preventDefault(); fn(); } });
+    return r;
+  };
   /* segmented toggle: opts {label, options:[{value,label}] or strings, value, onChange(v)} */
   H.toggle = function(parent, o){
     var wrap = H.el('div',{'class':'ctl', style:{flex:'0 1 auto', minWidth:'0'}}, parent);
