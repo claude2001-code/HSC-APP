@@ -19,4 +19,4 @@ Generated service-worker versioning, validation CI, storage caps, sanitised impo
 - 21 legacy `e2b`/`s2b` point ids do not start with their topic id (never rename).
 - Storage writes that bypass `HSC.store.set` (intentional, see `docs/DATA_AND_STORAGE.md`): `hsc-theme`, `hsc-pen-col`, `-subj`, `hsc-subjects`, progress import, ink removal.
 - Not installable as a PWA (no manifest/icons).
-- `c6a-t1-1` and `c6a-t1-2` use tiered criteria, so criteria marks do not sum to the check marks (intentional).
+- `c6a-t1-1` uses tiered criteria (c6a-t1-2 was rewritten to sum to 4), so criteria marks do not sum to the check marks (intentional).
