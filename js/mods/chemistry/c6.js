@@ -143,7 +143,7 @@
           marks:4,
           steps:['Methyl orange yellow → pH &gt; 4.4.','Bromothymol blue yellow → pH &lt; 6.0. Phenolphthalein colourless → pH &lt; 8.3 (no extra information).','So 4.4 &lt; pH &lt; 6.0.',
                  '(b) HIn(aq) + H<sub>2</sub>O(l) ⇌ H<sub>3</sub>O<sup>+</sup>(aq) + In<sup>−</sup>(aq). OH<sup>−</sup> reacts with H<sub>3</sub>O<sup>+</sup> (forming water), lowering [H<sub>3</sub>O<sup>+</sup>]; by Le Chatelier’s principle the equilibrium shifts right, increasing [In<sup>−</sup>] (blue).'],
-          criteria:[['Correct range 4.4–6.0 with reasoning from two indicators',2],['Uses one indicator correctly',1],['Writes indicator equilibrium AND explains shift right via removal of H<sub>3</sub>O<sup>+</sup>',2],['Equation OR explanation only',1]]
+          criteria:[['(a) Range 4.4–6.0 reasoned from two indicators (1 mark if only one indicator used correctly)',2],['(b) Indicator equilibrium AND shift right explained via removal of H<sub>3</sub>O<sup>+</sup> (1 mark for equation OR explanation only)',2]]
         }
       },
       /* ---- 3 acid reactions ---- */
