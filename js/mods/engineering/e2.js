@@ -158,10 +158,11 @@
           ];
           var svg = H.svg(root, 720, 300); bg(svg,720,300); var g = H.svgEl(svg,'g');
           var c = H.controls(root), ro = H.readout(root);
-          var sl = H.slider(c,{label:'Material era',min:0,max:5,step:1,value:2,choices:M.map(function(x){return x[0];}),onInput:draw});
+          var sl = {value:2};
           function draw(){
             H.clear(g); var k = sl.value;
-            M.forEach(function(m,i){ var x = 30+i*112; rect(g,x,20,104,40,i===k?H.colors.c1+'33':'#152033',i===k?H.colors.c1:H.colors.line,6); txt(g,x+52,37,m[0].split(' (')[0],i===k?H.colors.fg:H.colors.muted,11,'middle',600); txt(g,x+52,53,m[1],H.colors.muted,10,'middle'); });
+            M.forEach(function(m,i){ var x = 30+i*112; rect(g,x,20,104,40,i===k?H.colors.c1+'33':'#152033',i===k?H.colors.c1:H.colors.line,6); txt(g,x+52,37,m[0].split(' (')[0],i===k?H.colors.fg:H.colors.muted,11,'middle',600); txt(g,x+52,53,m[1],H.colors.muted,10,'middle');
+              H.hit(g,x,20,104,40,m[0],function(){ sl.value=i; draw(); }); });
             txt(g,30,95,'Density (t/m³)',H.colors.fg2,12); txt(g,380,95,'Specific strength (UTS ÷ density, kN·m/kg)',H.colors.fg2,12);
             M.forEach(function(m,i){
               var y = 108+i*28, on = i===k;

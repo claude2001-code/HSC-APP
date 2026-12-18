@@ -124,11 +124,6 @@ details.fsub>summary{color:var(--fg);font-weight:600;font-size:15.5px}
 details.fsub>summary::marker{color:var(--muted)}
 details.fsub[open]>summary{border-bottom:1px solid var(--line)}
 .seg button.on{background:var(--panel2);color:var(--fg);box-shadow:inset 0 -2px 0 var(--accent)}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chips button{font:inherit;font-size:13px;color:var(--fg2);background:var(--panel);border:1px solid var(--line2);border-radius:8px;padding:6px 12px;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
-.chips button:hover{border-color:var(--muted);color:var(--fg)}
-.chips button.on{background:var(--panel2);color:var(--fg);border-color:var(--fg2);box-shadow:inset 0 -2px 0 var(--accent)}
-.ctl-choice{align-items:flex-start;flex-direction:column;gap:7px}
 
 /* ---- local papers header ---- */
 .lp-bar{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 16px}
@@ -143,3 +138,8 @@ details.fsub[open]>summary{border-bottom:1px solid var(--line)}
 .lp-count{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin:18px 0 10px}
 .lp-count b{margin-right:auto;font-size:15px}
 .lp-count .btn{min-height:38px;padding:7px 16px;border-radius:8px}
+
+/* lesson controls: small, quiet */
+.vis .seg button{padding:4px 11px;font-size:12.5px}
+.vis .ctl label{font-size:12.5px}
+svg [role=button]:focus-visible{outline:2px solid var(--fg2)}

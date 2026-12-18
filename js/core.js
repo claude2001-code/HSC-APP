@@ -114,7 +114,6 @@
   H.controls = function(root){ return H.el('div',{'class':'controls'}, root); };
   /* slider: opts {label, min, max, step, value, unit, fmt(v), color, onInput(v)} -> {input, get value(), set value(v)} */
   H.slider = function(parent, o){
-    if (o.choices) return H.choice(parent, o);
     var wrap = H.el('div',{'class':'ctl'}, parent);
     var lab = H.el('label',null,wrap); lab.innerHTML = o.label;
     var inp = H.el('input',{type:'range',min:o.min,max:o.max,step:o.step||((o.max-o.min)/100),value:o.value}, wrap);
@@ -127,17 +126,11 @@
     Object.defineProperty(api,'value',{get:function(){return parseFloat(inp.value);}, set:function(v){ inp.value=v; show(); }});
     return api;
   };
-  /* discrete picker for a slider that only ever lands on named steps: opts as H.slider plus choices[] (label for min, min+1, ...). Same API: value get/set, onInput(v). */
-  H.choice = function(parent, o){
-    var min = o.min || 0, cur = o.value, btns = [], wrap = H.el('div',{'class':'ctl ctl-choice'}, parent);
-    if (o.label){ var l = H.el('label',null,wrap); l.innerHTML = o.label; }
-    var box = H.el('div',{'class':'chips',role:'group'}, wrap);
-    function mark(){ btns.forEach(function(b,i){ b.className = (i+min)===cur ? 'on' : ''; b.setAttribute('aria-pressed', (i+min)===cur); }); }
-    o.choices.forEach(function(t,i){ var b = H.el('button',{type:'button'}, box); b.textContent = t; b.addEventListener('click', function(){ cur = i+min; mark(); if (o.onInput) o.onInput(cur); }); btns.push(b); });
-    mark();
-    var api = { wrap:wrap };
-    Object.defineProperty(api,'value',{get:function(){return cur;}, set:function(v){ cur = v; mark(); }});
-    return api;
+  /* invisible click/keyboard target over part of an svg diagram: H.hit(g, x, y, w, h, label, fn) */
+  H.hit = function(parent, x, y, w, h, label, fn){
+    var r = H.svgEl(parent,'rect',{x:x,y:y,width:w,height:h,fill:'transparent',tabindex:0,role:'button','aria-label':label,style:'cursor:pointer;outline-offset:2px'});
+    r.addEventListener('click', fn); r.addEventListener('keydown', function(e){ if (e.key==='Enter' || e.key===' '){ e.preventDefault(); fn(); } });
+    return r;
   };
   /* segmented toggle: opts {label, options:[{value,label}] or strings, value, onChange(v)} */
   H.toggle = function(parent, o){

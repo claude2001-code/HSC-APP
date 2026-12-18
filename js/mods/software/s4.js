@@ -106,7 +106,6 @@
     var names=['Requirements','Design','Implementation','Testing','Deployment','Maintenance'], cost=[1,2,5,10,20,40];
     var act=0, found=1;
     H.button(ctl,'Next stage ▶',function(){ act=(act+1)%6; draw(); });
-    var sl = H.slider(ctl,{label:'Requirement error found at stage',min:1,max:6,step:1,value:4,color:C().c4,choices:names.slice(0,6),onInput:function(v){ found=v; draw(); }});
     found=4;
     function draw(){
       H.clear(svg);
@@ -116,9 +115,11 @@
         R(svg,x,y,160,40,on?col:'#161d2b',col); T(svg,x+80,y+25,(i+1)+'. '+n,on?'#0f141d':col,12,'middle',700);
         if (i<5) A(svg,x+130,y+42,x+130,y+60,C().muted);
         if (i===act) T(svg,x+80,y+56,'▼ water falls',C().fg2,10.5,'middle');
+        H.hit(svg,x,y,160,40,'Error found at '+n,function(){ found=i+1; draw(); });
       });
       var f=found-1;
       T(svg,14,240,'Error made in Requirements, discovered at '+names[f]+': fix costs ×'+cost[f]+' (illustrative)',C().c4,13,'start',600);
+      T(svg,14,260,'Select a stage to see when the error is found.',C().muted,11.5,'start');
       ro.innerHTML='<b>Linear:</b> each stage finishes and is signed off before the next starts; there is no built-in return to earlier stages. <span class="v4">Relative cost to fix = ×'+cost[f]+'</span>';
     }
     draw();
