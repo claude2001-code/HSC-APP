@@ -64,7 +64,7 @@
             ['Installation','Secure configuration; remove default accounts; signed installers; encrypted channels.','Deployed system'],
             ['Maintenance','Apply patches, monitor logs, respond to vulnerability reports, update dependencies.','Patched releases']];
           var cur=0, s=H.svg(root,720,310), g=H.svgEl(s,'g'), ctl=H.controls(root), ro=H.readout(root), bug=0;
-          var sl=H.slider(ctl,{label:'Stage',min:1,max:8,step:1,value:1,fmt:function(v){return STG[v-1][0];},onInput:function(v){cur=v-1;draw();}});
+          var sl=H.slider(ctl,{label:'Stage',min:1,max:8,step:1,value:1,choices:STG.map(function(x){return x[0];}),onInput:function(v){cur=v-1;draw();}});
           H.slider(ctl,{label:'A requirements flaw is found at stage',min:1,max:8,step:1,value:1,fmt:function(v){return v+'. '+STG[v-1][0];},onInput:function(v){bug=v-1;draw();}});
           function draw(){ H.clear(g); var C=H.colors;
             STG.forEach(function(st,i){ var x=20+(i%4)*174, y=i<4?16:92, on=i===cur;

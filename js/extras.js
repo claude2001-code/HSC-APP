@@ -170,15 +170,15 @@
   closeAll();view.innerHTML='';document.getElementById('crumbs').innerHTML='<b>Local papers</b>';
   H.el('h1',{'class':'page'},view,'Local papers');
   H.el('p',{'class':'note'},view,'Past-paper questions stored in this browser. Import a .json file made with the extraction prompt below, then open a whole paper or draw questions into the Paper builder (timer, self-marking and Weak spots all work on them).');
-  var c=H.el('div',{'class':'controls'},view);
-  var fi=H.el('input',{type:'file',accept:'.json,application/json',multiple:'multiple'},c);
+  var c=H.el('div',{'class':'lp-bar'},view);
+  var fl=H.el('label',{'class':'btn lp-file'},c,'Import .json files');var fi=H.el('input',{type:'file',accept:'.json,application/json',multiple:'multiple'},fl);
   fi.onchange=function(){var fs=[].slice.call(fi.files),n=0,err=[];var left=fs.length;fs.forEach(function(f){var r=new FileReader();r.onload=function(){try{n+=importJSON(r.result)}catch(e){err.push(f.name+': '+e.message)}if(--left===0){showLocal();if(err.length)alert('Import problems:\n'+err.join('\n'));}};r.readAsText(f)})};
   H.button(c,'Copy extraction prompt',function(){var ta=H.el('textarea',null,document.body);ta.value=PROMPT;ta.select();try{document.execCommand('copy');this.textContent='Copied ✓'}catch(e){}if(navigator.clipboard)navigator.clipboard.writeText(PROMPT);ta.remove()});
   H.button(c,'Export library',function(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({format:'hsc-local-papers-v1',papers:local})],{type:'application/json'}));a.download='hsc-local-papers.json';a.click()});
   var det=H.el('details',{'class':'fsub'},view,'<summary>Extraction prompt (give this to Claude with your PDFs)</summary>');H.el('pre',{style:{whiteSpace:'pre-wrap',fontSize:'12px',padding:'10px',color:'var(--fg2)'}},det).textContent=PROMPT;
   var all=locAll();if(!all.length){H.el('p',{'class':'note'},view,'No local papers yet.');return}
-  var fb=H.el('div',{'class':'controls'},view);
-  function sel(label,opts){var l=H.el('label',{style:{fontSize:'12.5px',color:'var(--muted)',marginRight:'10px'}},fb,label+' ');var x=H.el('select',null,l);opts.forEach(function(o){var op=document.createElement('option');op.value=o[0];op.textContent=o[1];x.appendChild(op)});return x}
+  var fb=H.el('div',{'class':'lp-filters'},view);
+  function sel(label,opts){var l=H.el('label',null,fb,'<span>'+label+'</span>');var x=H.el('select',null,l);opts.forEach(function(o){var op=document.createElement('option');op.value=o[0];op.textContent=o[1];x.appendChild(op)});return x}
   var yrs={},tps={};all.forEach(function(p){yrs[p.year||'']=1;(p.questions||[]).forEach(function(q){tps[(p.subject||'')+'|'+(q.topic||'Uncategorised')]=1})});
   var sS=sel('Subject',[['','All']].concat(SUBS.map(function(x){return [x,SUBJN[x]]})));
   var sY=sel('Year',[['','All']].concat(Object.keys(yrs).sort().reverse().map(function(y){return [y,y]})));
@@ -190,7 +190,7 @@
   function matches(p,q){return (!sS.value||p.subject===sS.value)&&(!sY.value||String(p.year)===sY.value)&&(!sT.value||(p.subject+'|'+(q.topic||'Uncategorised'))===sT.value)&&(!sK.value||(sK.value==='mcq'?q.type==='mcq':q.type!=='mcq'))}
   function render(){out.innerHTML='';var pool=[];
    all.forEach(function(p){(p.questions||[]).forEach(function(q){if(matches(p,q)){var o=byId['L:'+p.id+':'+q.id];if(o)pool.push(o)}})});
-   var bar=H.el('div',{'class':'controls'},out,'<b>'+pool.length+' matching questions</b>');
+   var bar=H.el('div',{'class':'lp-count'},out,'<b>'+pool.length+' matching questions</b>');
    if(pool.length){H.button(bar,'Open as practice paper',function(){showPaper(pool.slice(),'Local past-paper questions ('+pool.length+')')});H.button(bar,'Shuffle 10',function(){showPaper(pool.slice().sort(function(){return Math.random()-.5}).slice(0,10),'Past-paper practice (10 questions)')})}
    all.slice().sort(function(a,b){return (b.year||0)-(a.year||0)||String(a.subject).localeCompare(a.subject)}).forEach(function(p){
     var qs=(p.questions||[]).filter(function(q){return matches(p,q)});if(!qs.length)return;

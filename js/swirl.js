@@ -40,7 +40,7 @@
       var tw = Math.sin(u * 5.5 - s * 1.2 + p.ph * 0.02);                         /* twist: -1..1 */
       var w = wid * (0.18 + 0.82 * Math.abs(tw));
       var y = c + p.v * w + Math.sin(t * 0.5 + p.ph) * 2.2;
-      var al = p.a * edge * (0.4 + 0.6 * Math.abs(tw)) * 1.15;
+      var al = p.a * edge * (0.4 + 0.6 * Math.abs(tw)) * 0.85;
       ctx.fillStyle = p.hot ? 'rgba(255,196,140,' + al + ')' : 'rgba(255,106,10,' + al + ')';
       ctx.beginPath(); ctx.arc(x, y, p.r, 0, 6.2832); ctx.fill();
     }

@@ -106,7 +106,7 @@
     var names=['Requirements','Design','Implementation','Testing','Deployment','Maintenance'], cost=[1,2,5,10,20,40];
     var act=0, found=1;
     H.button(ctl,'Next stage ▶',function(){ act=(act+1)%6; draw(); });
-    var sl = H.slider(ctl,{label:'Requirement error found at stage',min:1,max:6,step:1,value:4,color:C().c4,fmt:function(v){return names[v-1];},onInput:function(v){ found=v; draw(); }});
+    var sl = H.slider(ctl,{label:'Requirement error found at stage',min:1,max:6,step:1,value:4,color:C().c4,choices:names.slice(0,6),onInput:function(v){ found=v; draw(); }});
     found=4;
     function draw(){
       H.clear(svg);

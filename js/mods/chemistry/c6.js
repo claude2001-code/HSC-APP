@@ -73,7 +73,7 @@
             ['Na2CO3','sodium carbonate','weak base (basic salt)','accepts 2 H⁺',11.6,'b']
           ];
           var s=H.svg(root,720,330), g=H.svgEl(s,'g'), c=H.controls(root);
-          var sl=H.slider(c,{label:'Compound',min:0,max:L.length-1,step:1,value:0,fmt:function(v){return L[v][1];},onInput:draw});
+          var sl=H.slider(c,{label:'Compound',min:0,max:L.length-1,step:1,value:0,choices:L.map(function(x){return x[1];}),onInput:draw});
           var tg=H.toggle(c,{label:'Show',options:[{value:'all',label:'All'},{value:'a',label:'Acids'},{value:'b',label:'Bases'}],value:'all',onChange:draw});
           var ro=H.readout(root);
           function draw(){ H.clear(g); var i=sl.value, it=L[i];
@@ -356,7 +356,7 @@
         visual:{ init:function(root,H){
           var S=[['HCl',1.00],['CH₃COOH',2.88],['NH₄Cl',5.13],['NaCl',7.00],['NaHCO₃',8.3],['NH₃',11.13],['Na₂CO₃',11.6],['NaOH',13.00]];
           var s=H.svg(root,720,340), g=H.svgEl(s,'g'), c=H.controls(root);
-          var sl=H.slider(c,{label:'Solution (0.10 mol L⁻¹)',min:0,max:S.length-1,step:1,value:1,fmt:function(v){return S[v][0];},onInput:draw});
+          var sl=H.slider(c,{label:'Solution (0.10 mol L⁻¹)',min:0,max:S.length-1,step:1,value:1,choices:S.map(function(x){return x[0];}),onInput:draw});
           var tg=H.toggle(H.controls(root),{label:'Method',options:[{value:'m',label:'pH meter'},{value:'u',label:'Universal indicator'}],value:'m',onChange:draw});
           var ro=H.readout(root);
           function draw(){ H.clear(g); var it=S[sl.value], pH=it[1];

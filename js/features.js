@@ -255,50 +255,15 @@
   /* ---------- motion: heavy transitions between non-lesson pages, none inside lessons ---------- */
   var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!calm) {
-    var lastKind = '';
     new MutationObserver(function () {
-      var isLesson = !!view.querySelector('.card'), kind = isLesson ? 'lesson' : 'page';
-      if (isLesson || !view.firstElementChild) { lastKind = kind; return; }
+      if (view.querySelector('.card') || !view.firstElementChild) return;
       if (view.dataset.fx === 'in') return;
       view.dataset.fx = 'in';
       var kids = view.children, n = Math.min(kids.length, 9);
       for (var i = 0; i < n; i++) kids[i].style.setProperty('--i', i);
       setTimeout(function () { delete view.dataset.fx; }, 950);
-      lastKind = kind;
     }).observe(view, { childList: true });
   }
 
-  /* ---------- squishy scroll bar: a custom thumb that squashes when you hit the top or bottom ---------- */
-  (function () {
-    var sc = $('main'); if (!sc || !window.matchMedia || !matchMedia('(hover:hover) and (pointer:fine)').matches) return;
-    var tr = el('div', 'sqb', document.body); tr.setAttribute('aria-hidden', 'true'); var th = el('i', null, tr);
-    document.body.classList.add('sqb-on');
-    var hideT = 0, over = 0, relT = 0, raf = 0;
-    function layout() {
-      var h = sc.clientHeight, sh = sc.scrollHeight, can = sh > h + 4; tr.style.display = can ? '' : 'none'; if (!can) return;
-      var th_h = Math.max(36, h * h / sh), y = (h - th_h) * (sc.scrollTop / (sh - h));
-      th.style.height = th_h + 'px'; th.dataset.y = y; apply();
-    }
-    function apply() {
-      var y = +th.dataset.y || 0, sq = Math.min(Math.abs(over), 1), top = over < 0, s = 1 - sq * 0.45, sx = 1 + sq * 0.7;
-      th.style.transformOrigin = top ? '50% 0' : '50% 100%';
-      th.style.transform = 'translateY(' + y + 'px) scale(' + sx + ',' + s + ')';
-    }
-    function wake() { tr.classList.add('on'); clearTimeout(hideT); hideT = setTimeout(function () { tr.classList.remove('on'); }, 1100); }
-    function release() {
-      cancelAnimationFrame(raf); var t0 = performance.now(), from = over;
-      (function step(now) { var k = Math.min(1, (now - t0) / 520), e = Math.exp(-5.5 * k) * Math.cos(k * 9); over = from * e; apply(); if (k < 1) raf = requestAnimationFrame(step); else { over = 0; apply(); } })(t0);
-    }
-    sc.addEventListener('scroll', function () { layout(); wake(); }, { passive: true });
-    sc.addEventListener('wheel', function (e) {
-      var atTop = sc.scrollTop <= 0 && e.deltaY < 0, atBot = sc.scrollTop >= sc.scrollHeight - sc.clientHeight - 1 && e.deltaY > 0;
-      if (!atTop && !atBot) return;
-      over += (atTop ? -1 : 1) * Math.min(Math.abs(e.deltaY), 60) / 160; over = Math.max(-1, Math.min(1, over)); layout(); wake(); apply();
-      clearTimeout(relT); relT = setTimeout(release, 90);
-    }, { passive: true });
-    window.addEventListener('resize', layout);
-    new MutationObserver(function () { setTimeout(layout, 30); }).observe(view, { childList: true });
-    layout();
-  })();
   badge();
 })();
