@@ -14,6 +14,9 @@ Sidebar is Subject tab → Module → Topic → Dot point, each with a progress 
 ## Lesson structure [app.js, core.js visuals]
 Overview, interactive diagram with sliders/toggles, In depth, Key terms, The maths (colour-coded variables), How to approach it, Marker trap, In the exam, Test yourself.
 
+## Live experiments [experiments.js, app.js]
+Twelve optional canvas simulations (see CHANGELOG) shown under a point's static visual. Registry `HSC.exp` keyed by point id; authoring notes in CONTENT_AUTHORING §11b.
+
 ## Quick checks and self-grading [app.js, extras.js]
 Each lesson has an exam-style question with hidden worked steps and criteria. Opening a solution shows *Self-mark*: Full marks / Partial / Missed. Grades are stored (`hsc-grades`, `hsc-history`) and feed Weak spots and the spaced review schedule.
 

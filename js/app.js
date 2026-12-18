@@ -69,12 +69,14 @@
   var io = ('IntersectionObserver' in window) ? new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ io.unobserve(e.target); initVisual(e.target); } }); }, {rootMargin:'300px'}) : null;
   function initVisual(box){
     var p = byId[box.getAttribute('data-pid')]; if (!p || box._inited) return; box._inited = true;
-    var v = p.visual; if (!v) return;
+    var v = p.visual, X = HSC.exp && HSC.exp[p.id]; if (!v && !X) return;
     try {
-      if (v.html) { var holder = H.el('div',null,box); holder.innerHTML = v.html; }
-      if (typeof v.init === 'function') v.init(box, H);
+      if (v && v.html) { var holder = H.el('div',null,box); holder.innerHTML = v.html; }
+      if (v && typeof v.init === 'function') v.init(box, H);
       else if (typeof v === 'function') v(box, H);
     } catch(e){ HSC.reportError(e, box); }
+    /* optional live experiment (js/experiments.js, keyed by point id), shown below the static visual */
+    if (X) { try { X(box, H); } catch(e2){ HSC.reportError(e2, box); } }
   }
   function renderCard(p, idx, parent){
     var m = p._mod, S = HSC.subjects[m.subject], D = (HSC.detail||{})[p.id];
@@ -93,7 +95,7 @@
     var st = H.el('nav',{'class':'stepper','aria-label':'Dot points in this topic'}, card);
     p._topic.points.forEach(function(q, i){ var b = H.el('button',{'class':'step'+(q===p?' cur':'')+(done[q.id]?' dn':''), title:strip(q.title)}, st, (p._topic._i+1)+'.'+(i+1)); b.onclick = function(){ go(q.id, true); }; });
     if (p.intuition){ var s1 = section(card,'1','Overview','s-idea'); H.el('div',{'class':'intuit'}, s1).innerHTML = p.intuition; }
-    if (p.visual){ var s2 = section(card,'2','Explore it','s-vis'); var box = H.el('div',{'class':'vis','data-pid':p.id}, s2); if (io) io.observe(box); else initVisual(box); }
+    if (p.visual || (HSC.exp && HSC.exp[p.id])){ var s2 = section(card,'2','Explore it','s-vis'); var box = H.el('div',{'class':'vis','data-pid':p.id}, s2); if (io) io.observe(box); else initVisual(box); }
     if (D && D.more){ var s6 = section(card,'3','In depth','s-more'); H.el('div',{'class':'more'}, s6).innerHTML = D.more; }
     if (D && D.terms && D.terms.length){ var s7 = section(card,'4','Key terms','s-terms'); var dl = H.el('dl',{'class':'terms'}, s7); D.terms.forEach(function(t){ var w = H.el('div',null,dl); H.el('dt',null,w).innerHTML = t[0]; H.el('dd',null,w).innerHTML = t[1]; }); }
     if (p.formula){ var s3 = section(card,'5','The maths','s-math'); H.el('div',{'class':'formula'}, s3).innerHTML = p.formula; }

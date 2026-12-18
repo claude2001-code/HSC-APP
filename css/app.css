@@ -201,3 +201,7 @@ details.fsub{border:1px solid var(--line);border-radius:10px;margin:8px 0;backgr
  .paper .sols{display:none}.paper.showsol .sols{display:block;break-before:page}
  table.crit th,table.crit td{border:1px solid #888!important;background:#fff!important;color:#000!important}
 }
+
+.exp{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.exp-h{font:700 11px var(--sans);letter-spacing:.9px;text-transform:uppercase;color:var(--accent);margin:0 0 6px}
+.exp canvas+canvas{margin-top:8px}

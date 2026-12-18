@@ -75,7 +75,7 @@ function compute() {
   files['data/files.json'] = stampImages(rd('data/files.json'));
   files['js/manifest.js'] = buildManifest(meta);
   /* shell = everything the page needs to boot offline */
-  const jsFiles = ['js/manifest.js', 'js/swirl.js', 'js/core.js', 'js/app.js', 'js/extras.js', 'js/features.js', 'js/tools.js']
+  const jsFiles = ['js/manifest.js', 'js/swirl.js', 'js/core.js', 'js/experiments.js', 'js/app.js', 'js/extras.js', 'js/features.js', 'js/tools.js']
     .concat(walk('js/mods', '.js'), walk('js/detail', '.js'), walk('data', '.js'));
   const unique = [...new Set(jsFiles)].sort();
   const cssFiles = walk('css', '.css');

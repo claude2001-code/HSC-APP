@@ -150,6 +150,10 @@ Goal: add dot point 3 to topic `s1a-t1`.
 5. Serve locally, choose Software Engineering, open `#s1a-t1-3`, test the visual, quick check, and the paper builder.
 6. Commit all generated changes together with the content.
 
+## 11b. Live experiments (optional)
+
+`js/experiments.js` registers extra simulations by point id: `HSC.exp['p6a-t1-6'] = function(root, H){...}`. `app.js` runs it after the point's `visual`, inside the same "Explore it" box, so a point keeps its existing visual and gains a "Live experiment" block. Use `lab(root,H,title,note)` for the heading, `H.loop` for animation (stops off-screen), `H.slider/H.toggle/H.button` for controls and `H.readout` for the live numbers. Keep it local canvas only, offline, no decorative motion; point ids are keys, never rename.
+
 ## 12. What must be updated when content changes
 
 | Change | Edit by hand | Regenerate (`predeploy`) |

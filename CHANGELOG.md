@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Live experiments
+- New `js/experiments.js`: `HSC.exp['<pointId>'] = function(root, H)` adds an optional canvas simulation under a dot point's static visual (rendered by `initVisual` in `app.js`; no schema change to modules). Same style as the equilibrium particle simulation in `c5.js`: local canvas, no libraries, runs only while on screen.
+- 12 experiments: Physics `p6a-t1-6` (velocity selector), `p7b-t1-2` (photoelectric), `p8b-t1-2` (half-life); Chemistry `c5a-t1-4` (collisions and rate), `c5a-t2-1` (NO2/N2O4 Le Chatelier), `c6b-t1-2` (live titration); Engineering `e1a-t4-3` (tensile test), `e3a-t3-2` (airflow and stall), `e4b-t2-2` (attenuation and repeaters); Software `s2a-t1-2` (packets), `s3a-t1-6` (k-nearest neighbours), `s3a-t2-1` (gradient descent).
+
 ### Orange motion restyle
 - New `css/orange.css`: orange accent on warm near-black, dark glossy cards, mono labels. Home screen has a big headline and a slow growing particle ribbon (replaces the swirling symbols), thin corner brackets, and an expanding-circle transition between screens.
 - Progress ring beside the title replaces the Progress entry in Tools and the bottom nav (the ring opens the progress page). New logo.
