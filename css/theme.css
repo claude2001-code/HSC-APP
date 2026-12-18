@@ -139,3 +139,100 @@ table.crit th{background:var(--panel2)}
 @media print{#bnav,.tpanel,#bTools{display:none!important}}
 
 .drawer:not(.open){box-shadow:none!important}
+
+/* ===== lesson redesign: a reading column with a quiet label gutter ===== */
+#view{max-width:1040px}
+.focus .card:not(.cur){display:none}
+.focus .card.cur{border-top:0;padding-top:8px}
+.focus #view>h1.ltitle{font-size:15px;font-family:var(--sans);font-weight:500;color:var(--muted);margin:0 0 4px}
+.focus #view>.iqline{display:none}
+.card{--gut:132px;padding:44px 0 36px}
+.card-h{display:grid;grid-template-columns:var(--gut) minmax(0,1fr) auto;gap:0 20px;margin-bottom:10px}
+.card-h .num{padding-top:12px}
+.card-h h2{font-size:30px;line-height:1.18;margin-bottom:10px;max-width:24em}
+.sylbox{margin:0}
+.sylbox summary{display:inline-block;cursor:pointer;color:var(--muted);font-size:13px;list-style:none;border-bottom:1px dotted var(--line2)}
+.sylbox summary::-webkit-details-marker{display:none}
+.sylbox summary:hover{color:var(--fg)}
+.sylbox .syl{margin:8px 0 0;padding:10px 14px;border-left:2px solid var(--line2);color:var(--fg2)}
+.syl:before{content:none}
+.understood{align-self:start;margin-top:6px}
+.sec{display:grid;grid-template-columns:var(--gut) minmax(0,1fr);gap:0 20px;padding:26px 0 0;border:0}
+.sec>.lbl{grid-column:1;margin:4px 0 0;font:500 13px var(--sans);color:var(--muted);align-self:start;position:sticky;top:70px}
+.sec>.lbl i{display:none}
+.sec>:not(.lbl){grid-column:2;min-width:0}
+.s-idea .intuit{font:400 20px/1.7 var(--serif);max-width:34em;color:var(--fg)}
+.s-idea .intuit p{margin:0 0 .8em}
+.s-vis .vis{padding:18px;border-radius:14px}
+.vis .controls{margin-top:16px;gap:14px 28px}
+.s-math .eq{font-size:21px;padding:14px 20px;margin:0 0 14px}
+.s-math .vars{gap:6px 24px}
+.s-trap .trap{font-size:16px;line-height:1.6;max-width:36em;padding:14px 18px}
+.s-check details.qc{background:none;border:1px solid var(--line2)}
+.s-check details.qc>summary{padding:14px 18px;font-size:15px}
+.qbody{padding:2px 18px 18px}
+.qtext{font-size:16px;line-height:1.65}
+.lfoot{display:grid;grid-template-columns:var(--gut) 1fr;gap:0 20px;padding-top:34px}
+.lnext{grid-column:2;justify-self:start;background:var(--fg);color:var(--bg);border:0;border-radius:999px;padding:12px 24px;font:600 15px var(--sans);cursor:pointer}
+.lnext:hover{background:var(--accent);color:#fff}
+@media (max-width:1000px){
+  .card{--gut:0px}
+  .card-h{grid-template-columns:1fr;}
+  .card-h .num{padding:0 0 4px}
+  .understood{justify-self:start;margin:10px 0 0}
+  .sec{grid-template-columns:1fr;padding-top:22px}
+  .sec>.lbl{grid-column:1;position:static;margin:0 0 8px;font-weight:600}
+  .sec>:not(.lbl){grid-column:1}
+  .lfoot{grid-template-columns:1fr}.lnext{grid-column:1;width:100%;padding:15px}
+  .card-h h2{font-size:25px}
+  .s-idea .intuit{font-size:18.5px}
+  .pager button{padding:8px 10px}
+}
+@media (max-width:560px){.crumbs{display:none}#top{gap:6px}.pager{display:flex;gap:4px;margin-left:auto}}
+.vis .controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.vis .controls .ctl{min-width:0;flex:none}
+.vis .controls .ctl output{min-width:64px}
+
+/* ---- pen mode ---- */
+.penwrap{position:relative;margin:6px 0}
+.penwrap .qimg{margin:0}
+.pencv{position:absolute;pointer-events:none;touch-action:auto}
+.penwrap.inking .pencv{pointer-events:auto;touch-action:none;cursor:crosshair}
+.penwrap.inking .qimg{outline:2px solid var(--accent);outline-offset:2px}
+.penbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.penbar button{background:none;border:1px solid var(--line2);border-radius:8px;padding:6px 12px;font-size:13px;color:var(--fg2);cursor:pointer}
+.penbar button.on{border-color:var(--accent);color:var(--fg)}
+.penbar .penon{background:var(--panel2);color:var(--fg)}
+.pentools{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pencols{display:inline-flex;gap:6px;padding:0 4px}
+.penbar button.pcol{width:26px;height:26px;border-radius:50%;padding:0;border:2px solid transparent}
+.penbar button.pcol.on{border-color:var(--fg);box-shadow:0 0 0 2px var(--bg) inset}
+@media (max-width:900px){.penbar button{min-height:42px}.penbar button.pcol{width:34px;height:34px;min-height:0}}
+/* ---- countdown ---- */
+.cdchip{background:none;border:1px solid var(--line2);border-radius:8px;padding:6px 12px;font-size:13px;color:var(--fg2);cursor:pointer;white-space:nowrap}
+.cdchip b{color:var(--fg);font-family:var(--serif);font-size:15px}
+.cdchip:hover{background:var(--panel2)}
+.cdgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:26px;margin-top:22px}
+.cdcard{border-top:3px solid var(--sc);padding-top:12px}
+.cdname{font:600 20px var(--serif)}
+.cdnum{margin:10px 0 14px;color:var(--fg2)}
+.cdnum b{font:600 54px/1 var(--serif);color:var(--fg)}
+.cdnum small{display:block;color:var(--muted);font-size:12.5px;margin-top:4px}
+.cdin{font-size:13px;color:var(--muted)}.cdin input{margin-left:6px;background:var(--panel);border:1px solid var(--line2);border-radius:8px;padding:6px 8px;color:var(--fg);font:inherit}
+@media (max-width:900px){.cdchip{padding:8px 9px;font-size:12px}.cdchip{max-width:42vw;overflow:hidden;text-overflow:ellipsis}}
+/* ---- paper search ---- */
+.psearch input{width:100%;max-width:640px;font-size:17px;padding:13px 16px;border-radius:10px;background:var(--panel);border:1px solid var(--line2);color:var(--fg)}
+.presults{display:flex;flex-direction:column;max-width:760px;margin-top:6px}
+.pres{display:block;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:14px 4px;cursor:pointer;color:var(--fg);font:inherit}
+.pres:hover{background:var(--panel)}
+.pr-h{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline}.pr-h small{color:var(--muted)}
+.pr-s{display:block;margin-top:5px;color:var(--fg2);font-size:14px;line-height:1.55}
+.pager button{white-space:nowrap}
+
+/* ---- light mode: dark panels keep a dark palette so text inside stays readable ---- */
+[data-theme=light] .vis,[data-theme=light] .eq,[data-theme=light] .readout,[data-theme=light] code,[data-theme=light] .mono{
+  --fg:#ece9e2;--fg2:#c8cbd1;--muted:#9aa4b2;--panel:#161b23;--panel2:#1f2733;--line:#2a323e;--line2:#3a4453;
+  --accent:#7aa2ff;--accent2:#5eead4;--good:#51cf66;--bad:#ff6b6b;--warn:#ffb020;--bg:#0e131a;
+  --phys:#7aa2ff;--chem:#63e6be;--eng:#ffa94d;--soft:#b197fc;color:var(--fg)}
+[data-theme=light] .vis .btn,[data-theme=light] .vis .seg button,[data-theme=light] .vis select,[data-theme=light] .vis input:not([type=range]){color:var(--fg)}
+[data-theme=light] .vis .btn,[data-theme=light] .vis select{background:var(--panel2);border-color:var(--line2)}

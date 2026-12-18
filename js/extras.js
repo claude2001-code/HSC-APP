@@ -2,7 +2,7 @@
 (function(){
  var H=HSC.H,$=function(i){return document.getElementById(i)};
  function jget(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
- function jset(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+ function jset(k,v,o){return HSC.store.set(k,v,o)} /* returns true only if persisted */
  $('fabT').onclick=function(){$('fab').classList.toggle('open')};
  function closeAll(){document.querySelectorAll('.drawer').forEach(function(d){d.classList.remove('open')})}
  document.querySelectorAll('[data-close]').forEach(function(b){b.onclick=closeAll});
@@ -77,17 +77,18 @@
  $('texIn').oninput=function(){$('texOut').innerHTML=tex(this.value)};$('texOut').innerHTML=tex($('texIn').value);
  $('bForm').onclick=function(){var o=$('dForm').classList.contains('open');closeAll();if(!o)$('dForm').classList.add('open')};
  /* ---------- sketch pad ---------- */
- var cv=$('pad'),ctx=cv.getContext('2d'),strokes=jset&&jget('hsc-pad',[]),redo=[],cur=null,eraser=false;
+ var PADCAP=300000,cv=$('pad'),ctx=cv.getContext('2d'),strokes=jset&&jget('hsc-pad',[]),redo=[],cur=null,eraser=false;
  function fit(){var r=cv.parentNode.getBoundingClientRect(),d=window.devicePixelRatio||1;if(!r.width)return;cv.width=r.width*d;cv.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);draw()}
  function seg(s,i){var a=s.p[i-1],b=s.p[i];ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineWidth=s.w*(s.er?4:1)*(0.4+1.2*b[2]);ctx.stroke()}
  function draw(){ctx.clearRect(0,0,cv.width,cv.height);ctx.lineCap='round';ctx.lineJoin='round';strokes.forEach(function(s){ctx.globalCompositeOperation=s.er?'destination-out':'source-over';ctx.strokeStyle=s.c;if(s.p.length==1){ctx.beginPath();ctx.arc(s.p[0][0],s.p[0][1],s.w/2,0,7);ctx.fillStyle=s.c;ctx.fill()}for(var i=1;i<s.p.length;i++)seg(s,i)});ctx.globalCompositeOperation='source-over'}
  function pt(e){var r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top,e.pressure>0?e.pressure:0.5]}
  cv.addEventListener('pointerdown',function(e){cv.setPointerCapture(e.pointerId);cur={c:$('pCol').value,w:+$('pW').value,er:eraser,p:[pt(e)]};strokes.push(cur);redo=[];e.preventDefault()});
  cv.addEventListener('pointermove',function(e){if(!cur)return;var ev=e.getCoalescedEvents?e.getCoalescedEvents():[e];if(!ev.length)ev=[e];ev.forEach(function(x){var q=pt(x),l=cur.p[cur.p.length-1];q[2]=l[2]*0.6+q[2]*0.4;cur.p.push(q);ctx.globalCompositeOperation=cur.er?'destination-out':'source-over';ctx.strokeStyle=cur.c;ctx.lineCap='round';seg(cur,cur.p.length-1)});ctx.globalCompositeOperation='source-over'});
- function up(){if(cur){cur=null;jset('hsc-pad',strokes.slice(-400))}}
+ function up(){if(cur){cur=null;savePad()}}
+ function savePad(){var s=strokes.slice(-400);while(s.length>1&&JSON.stringify(s).length>PADCAP)s.shift();if(s.length<strokes.length){strokes=s;HSC.store.toast('Sketch pad is full: the oldest strokes were dropped.')}jset('hsc-pad',strokes,{cap:PADCAP*2,label:'Sketch pad'})}
  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
- function undo(){if(strokes.length){redo.push(strokes.pop());draw();jset('hsc-pad',strokes)}}
- function rdo(){if(redo.length){strokes.push(redo.pop());draw();jset('hsc-pad',strokes)}}
+ function undo(){if(strokes.length){redo.push(strokes.pop());draw();savePad()}}
+ function rdo(){if(redo.length){strokes.push(redo.pop());draw();savePad()}}
  $('pUn').onclick=undo;$('pRe').onclick=rdo;$('pCl').onclick=function(){if(strokes.length&&confirm('Clear the pad?')){strokes=[];redo=[];draw();jset('hsc-pad',[])}};
  $('pPen').onclick=function(){eraser=false;$('pPen').classList.add('on');$('pEr').classList.remove('on')};
  $('pEr').onclick=function(){eraser=true;$('pEr').classList.add('on');$('pPen').classList.remove('on')};
@@ -96,22 +97,22 @@
  /* ---------- mistake log: self-grade under every Quick Check ---------- */
  var log=jget('hsc-grades',{}); // id -> 1 full,2 partial,3 missed
  var hist=jget('hsc-history',[]),srs=jget('hsc-srs',{});
- function setGrade(id,g){var now=Date.now(),day=864e5;log[id]=g;jset('hsc-grades',log);hist.push({t:now,id:id,g:g});if(hist.length>4000)hist=hist.slice(-4000);jset('hsc-history',hist);
+ function setGrade(id,g){var now=Date.now(),day=864e5;log[id]=g;jset('hsc-grades',log);hist.push({t:now,id:id,g:g});if(hist.length>2000)hist=hist.slice(-2000);jset('hsc-history',hist);
   if(g===1){if(srs[id]){srs[id].step++;if(srs[id].step>=3)delete srs[id];else srs[id].due=now+[1,3,7][srs[id].step]*day}}else srs[id]={step:0,due:now+day};jset('hsc-srs',srs);window.dispatchEvent(new Event('hsc-graded'))}
- var byId={};HSC.modules.forEach(function(m){m.topics.forEach(function(t){t.points.forEach(function(p){byId[p.id]=p})})});
+ var byId=HSC.byId; /* shared registry, built-in points are added by app.js */
  function addGrade(sol){var card=sol.closest('.card');if(!card||sol._g)return;sol._g=1;var id=card.id.slice(3);var d=H.el('div',{'class':'grade'},sol,'<span>Self-mark:</span>');[['g1','Full marks',1],['g2','Partial',2],['g3','Missed',3]].forEach(function(x){var b=H.el('button',{'class':x[0]+(log[id]==x[2]?' on':'')},d,x[1]);b.onclick=function(){setGrade(id,x[2]);d.querySelectorAll('button').forEach(function(y){y.classList.remove('on')});b.classList.add('on')}})}
  new MutationObserver(function(){document.querySelectorAll('#view details.sol').forEach(addGrade)}).observe($('view'),{childList:true,subtree:true});
  /* ---------- paper builder + weak spots ---------- */
  var view=$('view');
- function qcard(p,n,mk){var m=p._mod;return '<div class="q"><h4>Question '+n+' ('+p.check.marks+' marks) · '+m.title.replace(/^Module \d+: /,'')+' · '+p._topic.title+'</h4><div>'+p.check.q+'</div></div>'}
+ function qcard(p,n,mk){var m=p._mod,E=p._local?esc:function(x){return x};return '<div class="q"><h4>Question '+n+' ('+p.check.marks+' marks) · '+E(m.title.replace(/^Module \d+: /,''))+' · '+E(p._topic.title)+'</h4><div>'+p.check.q+'</div></div>'}
  function sols(list){return '<div class="sols"><h2>Marking guide &amp; worked solutions</h2>'+list.map(function(p,i){var c=p.check;return '<div class="q"><h4>Question '+(i+1)+' ('+c.marks+' marks)</h4>'+(c.steps?'<ol class="steps">'+c.steps.map(function(s){return '<li>'+s+'</li>'}).join('')+'</ol>':'')+(c.solution||'')+(c.criteria?'<table class="crit"><tr><th>Criteria</th><th>Marks</th></tr>'+c.criteria.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>'}).join('')+'</table>':'')+'</div>'}).join('')+'</div>'}
- function showPaper(list,title,opts){opts=opts||{};
+ function showPaper(list,title,opts){opts=opts||{};title=esc(title);
   closeAll();view.innerHTML='';document.getElementById('crumbs').innerHTML='<b>'+title+'</b>';
   var total=list.reduce(function(a,p){return a+(+p.check.marks||0)},0),mins=Math.round(total*1.8);
   var w=H.el('div',{'class':'paper'+(opts.exam?' exam':'')},view);H.el('h1',{'class':'page'},w,title);
   var tm=H.el('div',{'class':'timer'},w,'<span>⏱ <b id="tmv">'+mins+':00</b></span><span>'+total+' marks · '+mins+' min (1.8 min/mark)</span>');
   var run=null,left=mins*60;function tick(){left--;var a=Math.abs(left);$('tmv').textContent=(left<0?'-':'')+Math.floor(a/60)+':'+('0'+a%60).slice(-2);$('tmv').style.color=left<0?'var(--bad)':''}
-  function finish(){clearInterval(run);run=null;w.classList.add('done');if(ban)ban.innerHTML='<b>Exam finished.</b> Solutions are unlocked below: open each one and self-mark.';w.scrollIntoView&&0}
+  function finish(){clearInterval(run);run=null;w.classList.add('done');if(ban)ban.innerHTML='<b>Exam finished.</b> Solutions are unlocked below: open each one and self-mark.';}
   var bs=H.button(tm,'Start',function(){if(run){clearInterval(run);run=null;bs.textContent='Resume'}else{run=setInterval(function(){tick();if(opts.exam&&left<=0)finish()},1000);bs.textContent='Pause'}});
   var ban=null;if(opts.exam){ban=H.el('div',{'class':'exambanner'},w,'<b>Exam mode.</b> The clock is set to the full paper. Solutions stay locked until time runs out or you press Finish.');H.button(tm,'Finish exam',finish);setTimeout(function(){bs.click()},0)}
   H.button(tm,'Reset',function(){clearInterval(run);run=null;left=mins*60;left++;tick();bs.textContent='Start'});
@@ -127,13 +128,21 @@
  /* ---------- local papers (JSON import, localStorage) ---------- */
  var LKEY='hsc-local-papers-v1',local=jget(LKEY,[]);
  var SUBJN={physics:'Physics',chemistry:'Chemistry',engineering:'Engineering',software:'Software Engineering'};var SUBS=window.HSC_SUBJECTS||['physics','chemistry','engineering','software'];
- function esc(t){return String(t==null?'':t).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+ function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
  function isHtml(t){return /<[a-z][\s\S]*>/i.test(t)}
- function rich(t){t=String(t==null?'':t);return isHtml(t)?t:esc(t).replace(/\n/g,'<br>')}
+ /* Imported JSON is untrusted: markup is reduced to an allowlist of text-formatting tags with NO attributes. */
+ var OKTAG={B:1,I:1,EM:1,STRONG:1,U:1,SUB:1,SUP:1,BR:1,P:1,UL:1,OL:1,LI:1,SPAN:1,CODE:1,PRE:1,SMALL:1,TABLE:1,THEAD:1,TBODY:1,TR:1,TD:1,TH:1};
+ function clean(node){[].slice.call(node.childNodes).forEach(function(c){
+  if(c.nodeType===3)return;
+  if(c.nodeType!==1||!OKTAG[c.tagName]){if(c.nodeType===1&&/^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED|SVG|MATH|TEMPLATE)$/i.test(c.tagName)){c.remove();return}clean(c);while(c.firstChild)node.insertBefore(c.firstChild,c);c.remove();return}
+  while(c.attributes.length)c.removeAttribute(c.attributes[0].name);clean(c)})}
+ function sanitize(h){var d=new DOMParser().parseFromString('<body>'+h,'text/html').body;clean(d);return d.innerHTML}
+ function rich(t){t=String(t==null?'':t);return isHtml(t)?sanitize(t):esc(t).replace(/\n/g,'<br>')}
+ function okImg(u){return typeof u==='string'&&/^(data\/img\/[\w\-./]+(\?h=[0-9a-f]+)?|data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+)$/.test(u)}
  var IMGC={};
  function getImgs(pid){if(IMGC[pid])return IMGC[pid];var el=document.getElementById('IMG-'+pid),o={};if(el){try{o=JSON.parse(el.textContent)}catch(e){}}return IMGC[pid]=o}
  function imgsFor(paper,q){var o=getImgs(paper.id)[q.id]||{};return {i:q.images||o.i||[],s:q.solutionImages||o.s||[]}}
- function imgHtml(a){return a.map(function(u){return '<img class="qimg" loading="lazy" src="'+u+'">'}).join('')}
+ function imgHtml(a){return a.filter(okImg).map(function(u){return '<img class="qimg" loading="lazy" src="'+esc(u)+'">'}).join('')}
  function lq(paper,q){
   var o={id:'L:'+paper.id+':'+q.id,title:'Q'+(q.number||'')+' '+paper.title,_local:1,_ref:!!paper.ref,_paper:paper,
    _mod:{title:q.module||paper.title,subject:paper.subject||'physics'},_topic:{id:'L:'+(paper.subject||'')+'|'+(q.topic||'Uncategorised'),title:q.topic||'Uncategorised'}};
@@ -150,12 +159,12 @@
   o.check=chk;return o}
  function locAll(){var ids={};local.forEach(function(x){ids[x.id]=1});var pre=((window.HSC_PRELOAD&&window.HSC_PRELOAD.papers)||[]).filter(function(x){return !ids[x.id]});return pre.concat(local).filter(function(x){return SUBS.indexOf(x.subject)>-1})}
  function reindexLocal(){Object.keys(byId).forEach(function(k){if(k.indexOf('L:')===0)delete byId[k]});locAll().forEach(function(pp){(pp.questions||[]).forEach(function(q){var o=lq(pp,q);byId[o.id]=o})});window.dispatchEvent(new Event('hsc-reindexed'))}
- if(window.HSC_PRELOAD&&!localStorage.getItem('hsc-img-v3')){var pids={};window.HSC_PRELOAD.papers.forEach(function(p){pids[p.id]=1});local=local.filter(function(x){return !pids[x.id]});try{jset(LKEY,local);localStorage.setItem('hsc-img-v3','1')}catch(e){}}
+ if(window.HSC_PRELOAD&&!localStorage.getItem('hsc-img-v3')){var pids={};window.HSC_PRELOAD.papers.forEach(function(p){pids[p.id]=1});local=local.filter(function(x){return !pids[x.id]});if(jset(LKEY,local))jset('hsc-img-v3','1')}
  reindexLocal();
  function validate(j){
   if(!j||!Array.isArray(j.papers))throw new Error('Expected {"format":"hsc-local-papers-v1","papers":[…]}');
-  j.papers.forEach(function(p){if(!p.id||!p.title||!Array.isArray(p.questions))throw new Error('Each paper needs id, title and questions[]');p.questions.forEach(function(q,i){if(!q.id||!q.question)throw new Error(p.id+': question '+(i+1)+' needs id and question')})});return j}
- function importJSON(txt){var j=validate(JSON.parse(txt));j.papers.forEach(function(p){local=local.filter(function(x){return x.id!==p.id});local.push(p)});try{jset(LKEY,local)}catch(e){alert('Browser storage is full: papers with many images will not be kept after closing. Use Export library to keep them.')}reindexLocal();return j.papers.length}
+  j.papers.forEach(function(p){if(typeof p.id!=='string'||typeof p.title!=='string'||!p.id||!p.title||!Array.isArray(p.questions))throw new Error('Each paper needs id, title and questions[]');p.questions.forEach(function(q,i){if(typeof q.id!=='string'||!q.id||q.question==null||q.question==='')throw new Error(p.id+': question '+(i+1)+' needs id and question')})});return j}
+ function importJSON(txt){var j=validate(JSON.parse(txt));j.papers.forEach(function(p){local=local.filter(function(x){return x.id!==p.id});local.push(p)});if(!jset(LKEY,local,{cap:3e6,label:'Imported paper library'}))HSC.store.toast('Imported papers are only kept until you close this tab. Use Export library to keep them.');reindexLocal();return j.papers.length}
  var PROMPT='You are converting NSW HSC exam papers into JSON for my offline study app. I will attach one or more paper PDFs and their marking guidelines PDFs.\nOutput ONE JSON object only (a downloadable .json file if you can), in exactly this schema:\n{"format":"hsc-local-papers-v1","papers":[{"id":"2025-physics","title":"2025 HSC Physics","subject":"physics|chemistry|engineering","year":2025,"questions":[{"id":"2025-physics-q21a","number":"21(a)","marks":3,"type":"mcq|short|extended","module":"Module 6: Electromagnetism","topic":"Electromagnetic Induction","difficulty":"band 4|band 5|band 6","question":"Full question text. Use plain text, <sub>/<sup> for formulas, and describe any diagram in square brackets.","options":["A. …","B. …","C. …","D. …"],"answer":"B","solution":"Worked answer / sample response from the marking guidelines","criteria":[["Marking criterion text from the guidelines",1],["Next criterion",2]]}]}]}\nRules: (1) one entry per question part (e.g. 21a and 21b separately) so each can be drawn into a practice paper; (2) options and answer only for multiple choice; (3) criteria marks must sum to marks for written questions; take criteria and sample answers from the marking guidelines, not invented; (4) module and topic must come from the current NSW syllabus for that subject (Physics Modules 5-8, Chemistry Modules 5-8, or the Engineering Studies HSC modules); Year 11 questions are fine too, use their module/topic names; (5) copy question wording faithfully, include data given in the question; (6) unique ids; (7) valid JSON only, no commentary.';
  function showLocal(){
   closeAll();view.innerHTML='';document.getElementById('crumbs').innerHTML='<b>Local papers</b>';
@@ -178,7 +187,7 @@
   function fillTopics(){var cur=sT.value;sT.innerHTML='';var o=document.createElement('option');o.value='';o.textContent='All topics';sT.appendChild(o);Object.keys(tps).filter(function(k){return !sS.value||k.split('|')[0]===sS.value}).sort().forEach(function(k){var op=document.createElement('option');op.value=k;op.textContent=(sS.value?'':SUBJN[k.split('|')[0]]+' · ')+k.split('|').slice(1).join('|');sT.appendChild(op)});sT.value=cur&&[].some.call(sT.options,function(x){return x.value===cur})?cur:''}
   fillTopics();
   var out=H.el('div',null,view);
-  function matches(p,q){return (!sS.value||p.subject===sS.value)&&(!sY.value||String(p.year)===sY.value)&&(!sT.value||(p.subject+'|'+(q.topic||'Uncategorised'))===sT.value)&&(!sK.value||q.type===sK.value)}
+  function matches(p,q){return (!sS.value||p.subject===sS.value)&&(!sY.value||String(p.year)===sY.value)&&(!sT.value||(p.subject+'|'+(q.topic||'Uncategorised'))===sT.value)&&(!sK.value||(sK.value==='mcq'?q.type==='mcq':q.type!=='mcq'))}
   function render(){out.innerHTML='';var pool=[];
    all.forEach(function(p){(p.questions||[]).forEach(function(q){if(matches(p,q)){var o=byId['L:'+p.id+':'+q.id];if(o)pool.push(o)}})});
    var bar=H.el('div',{'class':'controls'},out,'<b>'+pool.length+' matching questions</b>');
@@ -203,12 +212,21 @@
    var sd=H.el('details',{'class':'fsub'},tree,'<summary>'+SUBJN[sj]+'</summary>');var sb=H.el('div',{style:{padding:'4px 10px'}},sd);
    HSC.modules.filter(function(m){return m.subject===sj}).forEach(function(m){var inner=branch(sb,m.title);m.topics.forEach(function(t){var l=H.el('label',null,inner,'<input type="checkbox" data-t="'+t.id+'"> '+t.title);boxes.push(l.firstChild)})});
    var lt={};locAll().forEach(function(p){if(p.subject!==sj||p.ref)return;(p.questions||[]).forEach(function(q){var k=q.topic||'Uncategorised';lt[k]=(lt[k]||0)+1})});
-   if(Object.keys(lt).length){var inner=branch(sb,'Local past-paper questions');Object.keys(lt).forEach(function(k){var l=H.el('label',null,inner,'<input type="checkbox" data-t="L:'+sj+'|'+k+'"> '+esc(k)+' ('+lt[k]+')');boxes.push(l.firstChild)})}});
+   if(Object.keys(lt).length){var inner=branch(sb,'Local past-paper questions');Object.keys(lt).forEach(function(k){var l=H.el('label',null,inner,'<input type="checkbox" data-t="'+esc('L:'+sj+'|'+k)+'"> '+esc(k)+' ('+lt[k]+')');boxes.push(l.firstChild)})}});
   var c=H.el('div',{'class':'controls'},view);var nn=H.slider(c,{label:'Questions',min:3,max:25,step:1,value:8});
   H.button(c,'Select everything',function(){boxes.forEach(function(i){i.checked=true})});
   var srcL=H.el('label',{style:{fontSize:'12.5px',color:'var(--muted)',marginRight:'10px'}},c,'Questions from ');var src=H.el('select',null,srcL);[['past','Past papers (original images)'],['quick','Built-in quick checks'],['both','Both']].forEach(function(o){var op=document.createElement('option');op.value=o[0];op.textContent=o[1];src.appendChild(op)});
+  var msg=H.el('p',{'class':'note',style:{color:'var(--bad)'}},view);
   var exL=H.el('label',{style:{fontSize:'12.5px',color:'var(--muted)',marginRight:'10px'}},c,'<input type="checkbox" id="examMode"> Exam mode (solutions locked)');
-  H.button(c,'Generate paper',function(){var sel={},tt={};boxes.forEach(function(i){if(i.checked){sel[i.dataset.t]=1;tt[i.parentNode.textContent.replace(/\s*\(\d+\)\s*$/,'').trim().toLowerCase()]=1}});var want=src.value;var base=allQs().filter(function(p){return !p._ref&&(want==='both'||(want==='past'?p._local:!p._local))});var pool=base.filter(function(p){return sel[p._topic.id]||(p._local&&tt[p._topic.title.toLowerCase()])});if(!pool.length)pool=base;pool.sort(function(){return Math.random()-.5});showPaper(pool.slice(0,nn.value),'Practice paper ('+Math.min(nn.value,pool.length)+' questions)',{exam:$('examMode').checked})});
+  H.button(c,'Generate paper',function(){var sel={},tt={};boxes.forEach(function(i){if(i.checked){sel[i.dataset.t]=1;tt[i.parentNode.textContent.replace(/\s*\(\d+\)\s*$/,'').trim().toLowerCase()]=1}});var want=src.value,note='';
+   function build(w){var base=allQs().filter(function(p){return !p._ref&&(w==='both'||(w==='past'?p._local:!p._local))});if(!Object.keys(sel).length)return base; /* nothing ticked: draw from everything in the subjects you study */
+   return base.filter(function(p){return sel[p._topic.id]||(p._local&&tt[p._topic.title.toLowerCase()])})}
+   var pool=build(want);
+   /* Software Engineering has no published NESA question papers (only reference marking guidelines), so "past papers" can be empty: fall back to quick checks. */
+   if(!pool.length&&want==='past'){pool=build('quick');if(pool.length)note='No past-paper questions are available for the chosen topics (NESA has not published question papers for some subjects), so quick checks were used instead.'}
+   if(!pool.length){msg.textContent='No questions are available for that selection. Choose other topics or a different question source.';return}
+   msg.textContent='';pool.sort(function(){return Math.random()-.5});showPaper(pool.slice(0,nn.value),'Practice paper ('+Math.min(nn.value,pool.length)+' questions)',{exam:$('examMode').checked});
+   if(note){var w=view.querySelector('.paper');if(w){var nd=document.createElement('div');nd.className='note noprint';nd.textContent=note;w.insertBefore(nd,w.children[1]||null)}}});
  };
  $('bWeak').onclick=function(){
   closeAll();var ids=Object.keys(log).filter(function(k){return log[k]>1&&byId[k]});

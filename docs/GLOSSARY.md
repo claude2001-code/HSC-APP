@@ -1,0 +1,23 @@
+# Glossary
+
+- **HSC**: the NSW Higher School Certificate, the final-year credential in New South Wales. This app covers Year 12 content (Stage 6).
+- **NESA**: NSW Education Standards Authority, which sets syllabuses and publishes past exam papers and marking guidelines. This project is not affiliated with NESA.
+- **Syllabus**: NESA's official statement of what a course must teach. The app quotes the wording of each dot point under "Syllabus wording".
+- **Dot point**: one bullet of syllabus content ("students: describe the benefits of…"). Each becomes one lesson (a *point* in code; id like `s1a-t1-1`).
+- **Inquiry question (iq)**: the guiding question that groups dot points into a topic.
+- **Marking criteria / guidelines**: the mark-by-mark descriptors and sample answers NESA publishes for each exam question. Quick checks carry NESA-style `criteria`; bundled papers show the real guideline as images.
+- **Quick check**: the exam-style question (`point.check`) at the end of a lesson, with worked steps and criteria.
+- **Band 6**: the top HSC performance band (90–100).
+- **Self-mark / grade**: your own Full / Partial / Missed rating of a solution (`hsc-grades`).
+- **SRS (spaced repetition system)**: the review schedule that re-shows missed questions after 1 day, then 3, then 7 (`hsc-srs`).
+- **Manifest**: `js/manifest.js` → `window.HSC_MANIFEST`: generated list of module files, detail parts, and counts. The only manifest.
+- **Preload**: past-paper metadata shipped with the app (`data/meta-*.js` → `window.HSC_PRELOAD`), as opposed to papers a user imports.
+- **Detail**: long-form per-dot-point content in `js/detail/*` (`HSC.detail[pointId]`: `more`, `terms`, `steps`, `exam`).
+- **HSCX**: the extras API object (`window.HSCX`) built by `js/extras.js` and used by `features.js` and `tools.js`.
+- **Shell cache**: the service-worker cache `hsc-shell-<BUILD>` holding the HTML/CSS/JS/data-JSON needed to boot offline.
+- **Data cache**: `hsc-data-v1`, question images cached on demand.
+- **VER / BUILD**: the generated content hash used in `?v=` query strings and in the shell cache name (same value).
+- **Ref paper**: a preloaded paper with `ref:true`: marking guidelines only (Software Engineering), excluded from the paper builder.
+- **Local question**: a past-paper question in the registry under id `L:<paperId>:<questionId>`, whether preloaded or imported.
+- **Focus mode**: showing one topic at a time (always on).
+- **MathML**: the browser's native maths markup, used for typeset formulas instead of MathJax.

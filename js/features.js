@@ -41,6 +41,40 @@
   pitem('Download for offline use', function (lab) { offline(lab); });
   pitem('Export my progress', function () { exportProgress(); });
   pitem('Import progress file', function () { closePanel(); importProgress(); });
+  pitem('Storage and data', function () { closePanel(); storageScreen(); });
+  pitem('About and copyright', function () { closePanel(); aboutScreen(); });
+  /* ---------- storage and data screen ---------- */
+  var KEYINFO = { 'hsc-visual-lab-understood-v1': 'Understood ticks', 'hsc-grades': 'Self-marks', 'hsc-history': 'Self-mark history', 'hsc-srs': 'Review schedule', 'hsc-local-papers-v1': 'Imported papers', 'hsc-pad': 'Sketch pad', 'hsc-subjects': 'Chosen subjects', 'hsc-theme': 'Theme' };
+  function fmt(n) { return n > 1e6 ? (n / 1e6).toFixed(2) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+  function storageScreen() {
+    X.closeAll(); view.innerHTML = ''; crumb('Storage and data');
+    var w = el('div', 'sheet', view); el('h1', 'page', w, 'Storage and data');
+    var u = HSC.store.usage();
+    var p = el('p', 'note', w, 'This app keeps progress, ink and imported papers in your browser (localStorage, about 5 MB per site). Currently using <b>' + fmt(u.total) + '</b>.');
+    if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(function (e) { if (e && e.quota) p.innerHTML += ' Whole-site storage including the offline cache: ' + fmt(e.usage) + ' of ' + fmt(e.quota) + '.'; });
+    if (u.total > HSC.store.WARN_BYTES) el('p', 'note', w, '<b>Storage is getting full.</b> Export your progress, then clear ink or imported papers below.');
+    var t = el('table', 'dtab', w);
+    var pen = 0, penN = 0; u.rows.forEach(function (r) { if (r.key.indexOf('hsc-pen:') === 0) { pen += r.bytes; penN++; } });
+    function row(label, bytes, key, clearFn) { var tr = el('tr', null, t, '<td>' + esc(label) + '</td><td>' + fmt(bytes) + '</td><td></td>'); if (clearFn) { var b = el('button', 'btn', tr.lastChild, 'Clear'); b.onclick = function () { if (confirm('Clear ' + label + '? This cannot be undone. Export first if unsure.')) { clearFn(); storageScreen(); } }; } }
+    if (penN) row('Handwriting on ' + penN + ' questions', pen, null, function () { u.rows.forEach(function (r) { if (r.key.indexOf('hsc-pen:') === 0) HSC.store.remove(r.key); }); });
+    u.rows.forEach(function (r) { if (r.key.indexOf('hsc-pen:') === 0) return; var clearable = r.key === 'hsc-pad' || r.key === 'hsc-local-papers-v1' || r.key === 'hsc-history'; row(KEYINFO[r.key] || r.key, r.bytes, r.key, clearable ? function () { HSC.store.remove(r.key); if (r.key === 'hsc-local-papers-v1') location.reload(); } : null); });
+    var c = el('div', 'controls', w); var b1 = el('button', 'btn', c, 'Export my progress'); b1.onclick = exportProgress;
+    var b2 = el('button', 'btn', c, 'Clear offline cache and reload'); b2.onclick = function () { if (confirm('Delete the offline copy and reload? Your progress is kept.')) clearOffline(); };
+  }
+  function clearOffline() {
+    var jobs = []; if (window.caches) jobs.push(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k.indexOf('hsc-') === 0; }).map(function (k) { return caches.delete(k); })); }));
+    if (navigator.serviceWorker) jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); }));
+    Promise.all(jobs).then(function () { location.reload(); }, function () { location.reload(); });
+  }
+  function aboutScreen() {
+    X.closeAll(); view.innerHTML = ''; crumb('About and copyright');
+    var w = el('div', 'sheet', view); el('h1', 'page', w, 'About, sources and copyright');
+    el('p', null, w, 'HSC Study Lab is an <b>unofficial</b> study aid. It is not affiliated with, endorsed by or connected to the NSW Education Standards Authority (NESA) or the NSW Government.');
+    el('p', null, w, 'Past-paper questions, marking guidelines and syllabus wording are © NSW Education Standards Authority (NESA) for and on behalf of the Crown in right of the State of New South Wales. They are reproduced here as images or short extracts for personal study. No licence is claimed over them. The official sources are <a href="https://www.nsw.gov.au/education-and-training/nesa" target="_blank" rel="noopener">NESA</a> and the <a href="https://curriculum.nsw.edu.au/" target="_blank" rel="noopener">NSW Curriculum site</a>; always check the current syllabus and exam rules there.');
+    el('p', null, w, 'Lesson explanations, diagrams and worked quick checks were written for this app and may contain mistakes. Use them alongside the official materials.');
+    el('p', null, w, '<b>Takedown:</b> if you hold rights in anything shown here and want it removed, open an issue at <a href="https://github.com/claude2001-code/hsc-app/issues" target="_blank" rel="noopener">github.com/claude2001-code/hsc-app/issues</a> and it will be taken down promptly.');
+  }
+  window.hscShowStorage = storageScreen; window.hscShowAbout = aboutScreen;
   function openPanel() { X.closeAll(); panel.classList.add('open'); bTools.setAttribute('aria-expanded', 'true'); setThemeLabel(); var f = panel.querySelector('.pbtn'); }
   function closePanel() { panel.classList.remove('open'); bTools.setAttribute('aria-expanded', 'false'); }
   function togglePanel() { panel.classList.contains('open') ? closePanel() : openPanel(); }
@@ -155,7 +189,7 @@
   function shortcuts() {
     X.closeAll(); view.innerHTML = ''; crumb('Keyboard shortcuts');
     var w = el('div', 'sheet kbd', view); el('h1', 'page', w, 'Keyboard shortcuts');
-    var rows = [['/', 'Search lessons'], ['j and k', 'Next and previous topic'], ['u', 'Mark the lesson in view as understood'], ['p', 'Build a practice paper'], ['l', 'Past papers'], ['r', 'Review due questions'], ['d', 'Progress'], ['f', 'Formulas'], ['s', 'Sketch pad'], ['t', 'Light or dark mode'], ['h', 'Choose subjects'], ['?', 'This list'], ['Esc', 'Close a panel or menu']];
+    var rows = [['/', 'Search lessons'], ['j and k', 'Next and previous topic'], ['u', 'Mark the lesson in view as understood (use the button to un-mark)'], ['p', 'Build a practice paper'], ['l', 'Past papers'], ['r', 'Review due questions'], ['d', 'Progress'], ['f', 'Formulas'], ['s', 'Sketch pad'], ['t', 'Light or dark mode'], ['h', 'Choose subjects'], ['?', 'This list'], ['Esc', 'Close a panel or menu']];
     var t = el('table', 'dtab', w); rows.forEach(function (r) { el('tr', null, t, '<td style="width:150px"><kbd>' + r[0] + '</kbd></td><td>' + r[1] + '</td>'); });
   }
   document.addEventListener('keydown', function (e) {
@@ -172,7 +206,7 @@
     else if (k === 'k') { var p = $('prevBtn'); if (p && !p.disabled) p.click(); }
     else if (k === 'u') {
       var best = null, bh = 0, vh = innerHeight; document.querySelectorAll('#view article.card').forEach(function (c) { var r = c.getBoundingClientRect(), vis = Math.min(r.bottom, vh) - Math.max(r.top, 0); if (vis > bh) { bh = vis; best = c; } });
-      if (best) { var cb = best.querySelector('.understood input'); if (cb) cb.click(); }
+      if (best) { var cb = best.querySelector('.mkbtn'); if (cb && !cb.classList.contains('on')) cb.click(); } /* idempotent: only ever marks, never un-marks */
     }
   });
 
