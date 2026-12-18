@@ -213,14 +213,25 @@
    HSC.modules.filter(function(m){return m.subject===sj}).forEach(function(m){var inner=branch(sb,m.title);m.topics.forEach(function(t){var l=H.el('label',null,inner,'<input type="checkbox" data-t="'+t.id+'"> '+t.title);boxes.push(l.firstChild)})});
    var lt={};locAll().forEach(function(p){if(p.subject!==sj||p.ref)return;(p.questions||[]).forEach(function(q){var k=q.topic||'Uncategorised';lt[k]=(lt[k]||0)+1})});
    if(Object.keys(lt).length){var inner=branch(sb,'Local past-paper questions');Object.keys(lt).forEach(function(k){var l=H.el('label',null,inner,'<input type="checkbox" data-t="'+esc('L:'+sj+'|'+k)+'"> '+esc(k)+' ('+lt[k]+')');boxes.push(l.firstChild)})}});
-  var c=H.el('div',{'class':'controls'},view);var nn=H.slider(c,{label:'Questions',min:3,max:25,step:1,value:8});
-  H.button(c,'Select everything',function(){boxes.forEach(function(i){i.checked=true})});
-  var srcL=H.el('label',{style:{fontSize:'12.5px',color:'var(--muted)',marginRight:'10px'}},c,'Questions from ');var src=H.el('select',null,srcL);[['past','Past papers (original images)'],['quick','Built-in quick checks'],['both','Both']].forEach(function(o){var op=document.createElement('option');op.value=o[0];op.textContent=o[1];src.appendChild(op)});
+  var bl=H.el('div',{'class':'bld'},view);
+  var sl=H.el('div',{'class':'bld-sl'},bl,'<label for="qN">Questions</label>');
+  var rg=H.el('input',{type:'range',id:'qN',min:3,max:25,step:1,value:8},sl);var big=H.el('output',{'class':'bld-n'},sl);
+  var sum=H.el('div',{'class':'bld-sum','aria-live':'polite'},bl);
+  var c=H.el('div',{'class':'controls bld-row'},bl);
+  var nn={get value(){return +rg.value}};
+  H.button(c,'Select everything',function(){boxes.forEach(function(i){i.checked=true});upd()});
+  var srcL=H.el('label',{'class':'bld-f'},c,'Questions from ');var src=H.el('select',null,srcL);[['past','Past papers (original images)'],['quick','Built-in quick checks'],['both','Both']].forEach(function(o){var op=document.createElement('option');op.value=o[0];op.textContent=o[1];src.appendChild(op)});
   var msg=H.el('p',{'class':'note',style:{color:'var(--bad)'}},view);
-  var exL=H.el('label',{style:{fontSize:'12.5px',color:'var(--muted)',marginRight:'10px'}},c,'<input type="checkbox" id="examMode"> Exam mode (solutions locked)');
-  H.button(c,'Generate paper',function(){var sel={},tt={};boxes.forEach(function(i){if(i.checked){sel[i.dataset.t]=1;tt[i.parentNode.textContent.replace(/\s*\(\d+\)\s*$/,'').trim().toLowerCase()]=1}});var want=src.value,note='';
-   function build(w){var base=allQs().filter(function(p){return !p._ref&&(w==='both'||(w==='past'?p._local:!p._local))});if(!Object.keys(sel).length)return base; /* nothing ticked: draw from everything in the subjects you study */
-   return base.filter(function(p){return sel[p._topic.id]||(p._local&&tt[p._topic.title.toLowerCase()])})}
+  var exL=H.el('label',{'class':'bld-f'},c,'<input type="checkbox" id="examMode"> Exam mode (solutions locked)');
+  function pick(){var sel={},tt={};boxes.forEach(function(i){if(i.checked){sel[i.dataset.t]=1;tt[i.parentNode.textContent.replace(/\s*\(\d+\)\s*$/,'').trim().toLowerCase()]=1}});return{sel:sel,tt:tt}}
+  function poolOf(w,k){var base=allQs().filter(function(p){return !p._ref&&(w==='both'||(w==='past'?p._local:!p._local))});if(!Object.keys(k.sel).length)return base; /* nothing ticked: draw from everything in the subjects you study */
+   return base.filter(function(p){return k.sel[p._topic.id]||(p._local&&k.tt[p._topic.title.toLowerCase()])})}
+  function upd(){var k=pick(),pl=poolOf(src.value,k),n=nn.value,use=Math.min(n,pl.length),avg=pl.length?pl.reduce(function(a,p){return a+(+p.check.marks||0)},0)/pl.length:0,mk=Math.round(use*avg),nt=Object.keys(k.sel).length;
+   big.textContent=n;rg.style.setProperty('--p',((n-3)/22*100)+'%');
+   sum.innerHTML='<span><b>'+use+'</b> question'+(use===1?'':'s')+'</span><span><b>~'+mk+'</b> marks</span><span><b>~'+Math.round(mk*1.8)+'</b> min</span><span><b>'+(nt||'All')+'</b> topic'+(nt===1?'':'s')+'</span><span class="mut">'+pl.length+' available</span>'+(pl.length&&pl.length<n?'<span class="warn">only '+pl.length+' match</span>':'')}
+  rg.addEventListener('input',upd);src.addEventListener('change',upd);tree.addEventListener('change',upd);upd();
+  H.button(c,'Generate paper',function(){var k=pick(),want=src.value,note='';
+   function build(w){return poolOf(w,k)}
    var pool=build(want);
    /* Software Engineering has no published NESA question papers (only reference marking guidelines), so "past papers" can be empty: fall back to quick checks. */
    if(!pool.length&&want==='past'){pool=build('quick');if(pool.length)note='No past-paper questions are available for the chosen topics (NESA has not published question papers for some subjects), so quick checks were used instead.'}

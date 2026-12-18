@@ -27,7 +27,7 @@
   function adopt(id, label, key) { var b = $(id); b.className = 'pbtn'; b.innerHTML = '<span>' + label + '</span>' + (key ? '<kbd>' + key + '</kbd>' : ''); pb.appendChild(b); var f = b.onclick; b.onclick = function (e) { closePanel(); if (f) f.call(b, e); }; return b; }
   var bDash;
   group('Study');
-  bDash = pitem('Progress', function () { closePanel(); dashboard(); }, 'd'); bDash.id = 'bDash';
+  bDash = $('brandRing'); /* the ring beside the title opens the progress page (no longer a Tools entry) */
   adopt('bLocal', 'Past papers', 'l'); adopt('bPaper', 'Build a practice paper', 'p'); adopt('bWeak', 'Review due questions', 'r');
   group('Reference');
   adopt('bForm', 'Formulas and unit traps', 'f'); adopt('bPad', 'Sketch pad', 's');
@@ -144,7 +144,7 @@
     el('h2', null, w, 'Review schedule');
     el('p', null, w, 'A question you mark Partial or Missed comes back after 1 day. Mark it Full marks and it returns after 3 days, then 7, then it leaves the list. <b>' + today + '</b> due now, <b>' + tom + '</b> in the next day, <b>' + wk + '</b> later this week.');
   }
-  bDash.onclick = dashboard;
+  if (bDash) bDash.onclick = function (e) { e.stopPropagation(); dashboard(); };
 
   /* ---------- export / import ---------- */
   function exportProgress() {
@@ -249,8 +249,56 @@
   /* ---------- mobile bottom nav ---------- */
   var bn = el('nav', null, document.body); bn.id = 'bnav';
   var ic = { lessons: '<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>', papers: '<svg viewBox="0 0 24 24"><path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4"/></svg>', review: '<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v5h5"/></svg>', prog: '<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>', more: '<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>' };
-  [['Lessons', 'lessons', function () { document.body.classList.toggle('navopen'); }], ['Papers', 'papers', function () { $('bLocal').click(); }], ['Review', 'review', function () { $('bWeak').click(); }, 'bnReview'], ['Progress', 'prog', dashboard], ['More', 'more', function () { openMenu(); }]].forEach(function (x) {
+  [['Lessons', 'lessons', function () { document.body.classList.toggle('navopen'); }], ['Papers', 'papers', function () { $('bLocal').click(); }], ['Review', 'review', function () { $('bWeak').click(); }, 'bnReview'], ['More', 'more', function () { openMenu(); }]].forEach(function (x) {
     var b = el('button', null, bn, ic[x[1]] + '<span>' + x[0] + '</span>'); if (x[3]) b.id = x[3]; b.onclick = function (e) { e.stopPropagation(); x[2](); };
   });
+  /* ---------- motion: heavy transitions between non-lesson pages, none inside lessons ---------- */
+  var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!calm) {
+    var lastKind = '';
+    new MutationObserver(function () {
+      var isLesson = !!view.querySelector('.card'), kind = isLesson ? 'lesson' : 'page';
+      if (isLesson || !view.firstElementChild) { lastKind = kind; return; }
+      if (view.dataset.fx === 'in') return;
+      view.dataset.fx = 'in';
+      var kids = view.children, n = Math.min(kids.length, 9);
+      for (var i = 0; i < n; i++) kids[i].style.setProperty('--i', i);
+      setTimeout(function () { delete view.dataset.fx; }, 950);
+      lastKind = kind;
+    }).observe(view, { childList: true });
+  }
+
+  /* ---------- squishy scroll bar: a custom thumb that squashes when you hit the top or bottom ---------- */
+  (function () {
+    var sc = $('main'); if (!sc || !window.matchMedia || !matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+    var tr = el('div', 'sqb', document.body); tr.setAttribute('aria-hidden', 'true'); var th = el('i', null, tr);
+    document.body.classList.add('sqb-on');
+    var hideT = 0, over = 0, relT = 0, raf = 0;
+    function layout() {
+      var h = sc.clientHeight, sh = sc.scrollHeight, can = sh > h + 4; tr.style.display = can ? '' : 'none'; if (!can) return;
+      var th_h = Math.max(36, h * h / sh), y = (h - th_h) * (sc.scrollTop / (sh - h));
+      th.style.height = th_h + 'px'; th.dataset.y = y; apply();
+    }
+    function apply() {
+      var y = +th.dataset.y || 0, sq = Math.min(Math.abs(over), 1), top = over < 0, s = 1 - sq * 0.45, sx = 1 + sq * 0.7;
+      th.style.transformOrigin = top ? '50% 0' : '50% 100%';
+      th.style.transform = 'translateY(' + y + 'px) scale(' + sx + ',' + s + ')';
+    }
+    function wake() { tr.classList.add('on'); clearTimeout(hideT); hideT = setTimeout(function () { tr.classList.remove('on'); }, 1100); }
+    function release() {
+      cancelAnimationFrame(raf); var t0 = performance.now(), from = over;
+      (function step(now) { var k = Math.min(1, (now - t0) / 520), e = Math.exp(-5.5 * k) * Math.cos(k * 9); over = from * e; apply(); if (k < 1) raf = requestAnimationFrame(step); else { over = 0; apply(); } })(t0);
+    }
+    sc.addEventListener('scroll', function () { layout(); wake(); }, { passive: true });
+    sc.addEventListener('wheel', function (e) {
+      var atTop = sc.scrollTop <= 0 && e.deltaY < 0, atBot = sc.scrollTop >= sc.scrollHeight - sc.clientHeight - 1 && e.deltaY > 0;
+      if (!atTop && !atBot) return;
+      over += (atTop ? -1 : 1) * Math.min(Math.abs(e.deltaY), 60) / 160; over = Math.max(-1, Math.min(1, over)); layout(); wake(); apply();
+      clearTimeout(relT); relT = setTimeout(release, 90);
+    }, { passive: true });
+    window.addEventListener('resize', layout);
+    new MutationObserver(function () { setTimeout(layout, 30); }).observe(view, { childList: true });
+    layout();
+  })();
   badge();
 })();
