@@ -151,7 +151,6 @@
     function mono(x, y){ var s = 36*Math.sqrt(T/300); return {x:x, y:y, vx:gauss()*s, vy:gauss()*s, d:0}; }
     H.slider(c, {label:'temperature <span class="v3">T</span>', min:250, max:450, step:5, value:T, unit:'K', color:K.c3, onInput:function(v){ mk = (v > T ? 'T ↑ ' : 'T ↓ ') + v + ' K'; T = v; var s = Math.sqrt(T/300); P.forEach(function(p){ var f = (p.d ? 0.6 : 1)*36*s/Math.max(8, Math.hypot(p.vx, p.vy)/1.25); p.vx *= f; p.vy *= f; }); }});
     H.slider(c, {label:'volume (plunger)', min:150, max:380, step:5, value:W, color:K.c1, onInput:function(v){ mk = v < W ? 'compress' : 'expand'; W = v; P.forEach(function(p){ p.x = Math.min(p.x, W-10); }); }});
-    H.button(c, '↺ Reset', init);
     init();
     H.loop(d, function(tt, dt){
       t += dt; var ctx = cv.ctx, i, j, kd = 0.5*Math.exp(2600*(1/300 - 1/T)), n1 = 0, n2 = 0, born = [];
@@ -219,7 +218,6 @@
     H.slider(c, {label:'flow rate', min:0.2, max:3, step:0.1, value:rate, unit:'mL/s', color:K.c1, onInput:function(v){ rate = v; }});
     var btn = H.button(c, '▶ Open tap', function(){ run = !run; btn.innerHTML = run ? '⏸ Close tap' : '▶ Open tap'; });
     H.button(c, '+0.1 mL', function(){ V = Math.min(50, V + 0.1); pts.push([V, pH(V)]); });
-    H.button(c, '↺ Reset', reset);
     pts = [[0, pH(0)]];
     H.loop(d, function(tt, dt){
       if (run && V < 50){ V = Math.min(50, V + rate*dt); pts.push([V, pH(V)]); drop += dt; } else if (V >= 50) run = false;
@@ -262,7 +260,6 @@
     H.button(c, '▶ Pull', function(){ if (!broke && mode !== 'unload') mode = 'pull'; });
     H.button(c, '⏸ Hold', function(){ if (mode === 'pull') mode = 'hold'; });
     H.button(c, '⤓ Release load', function(){ if (!broke && eps > 0 && mode !== 'unload'){ mode = 'unload'; sU = sig; eU = eps; } });
-    H.button(c, '↺ New specimen', reset);
     H.loop(d, function(tt, dt){
       var m = M(), ctx = cv.ctx, P = m.pts, last = P[P.length-1][0];
       if (mode === 'pull'){ eps += dt*sp*m.xmax/7; if (eps >= last){ eps = last; broke = true; mode = 'hold'; } sig = sigOf(eps); path.push([eps, sig]); }
@@ -451,7 +448,6 @@
     H.slider(c, {label:'learning rate <span class="v1">α</span>', min:0.05, max:1, step:0.05, value:lr, color:K.c1, onInput:function(v){ lr = v; }});
     var btn = H.button(c, '▶ Train', function(){ run = !run; btn.innerHTML = run ? '⏸ Pause' : '▶ Train'; });
     H.button(c, 'Step ×1', function(){ tick(); });
-    H.button(c, '↺ Reset', function(){ reset(); });
     reset();
     H.loop(d, function(t, dt){
       if (run){ acc += dt*25; while (acc >= 1){ acc -= 1; tick(); } }
@@ -464,4 +460,17 @@
     });
     var acc2 = 0;
   };
+
+  /* Every experiment gets one Reset button that rebuilds it from scratch (state, particles, charts, timers, controls). The old copy is removed, which stops its H.loop. */
+  Object.keys(E).forEach(function(id){
+    var fn = E[id];
+    E[id] = function(root, H){
+      (function run(){
+        fn(root, H);
+        var d = root.lastElementChild, ctl = d && d.querySelector('.controls');
+        if (ctl) H.button(ctl, '↺ Reset', function(){ d.remove(); run(); });
+        root._expRestart = function(){ d.remove(); run(); };  /* app.js go() calls this when a lesson is opened again */
+      })();
+    };
+  });
 })();

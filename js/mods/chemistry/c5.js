@@ -37,6 +37,7 @@
     var api = {
       push: function(t, vals, mark){ hist.push({t:t, v:vals.slice(), m:mark}); while (hist.length && hist[0].t < t - win) hist.shift(); },
       mark: null,
+      clear: function(){ hist = []; cv.clear(); },
       draw: function(){
         cv.clear(); if (!hist.length) return;
         var t1 = Math.max(win, hist[hist.length-1].t), t0 = t1 - win, ym = o.ymin || 0.0001;
@@ -119,12 +120,12 @@
   function visDynamic(root, H){
     var cv = H.canvas(root, 720, 260); var c = H.controls(root);
     var N = 120, P = [], kf = 0.35, kr = 0.35, open = false, mode = 'dynamic', t = 0, fA = 0, fB = 0;
-    function reset(){ P = []; for (var i=0;i<N;i++) P.push({x:20+Math.random()*320, y:20+Math.random()*220, vx:(Math.random()-0.5)*120, vy:(Math.random()-0.5)*120, s:0, flash:0}); t = 0; gr.push(0,[N,0]); }
-    H.slider(c, {label:'<span class="v1">k<sub>f</sub></span> forward', min:0.05, max:1, step:0.05, value:kf, color:H.colors.c1, onInput:function(v){ kf=v; }});
-    H.slider(c, {label:'<span class="v2">k<sub>r</sub></span> reverse', min:0.05, max:1, step:0.05, value:kr, color:H.colors.c2, onInput:function(v){ kr=v; }});
-    H.toggle(c, {label:'System', options:[{value:false,label:'Closed'},{value:true,label:'Open (B escapes)'}], value:false, onChange:function(v){ open=v; }});
-    H.toggle(c, {label:'Model', options:[{value:'dynamic',label:'Dynamic'},{value:'static',label:'Static'}], value:'dynamic', onChange:function(v){ mode=v; }});
-    H.button(c, '↺ Reset', function(){ hist(); reset(); });
+    function reset(){ P = []; for (var i=0;i<N;i++) P.push({x:20+Math.random()*320, y:20+Math.random()*220, vx:(Math.random()-0.5)*120, vy:(Math.random()-0.5)*120, s:0, flash:0}); t = 0; acc = 0; fA = 0; fB = 0; gr.clear(); gr.push(0,[N,0]); }
+    var sKf = H.slider(c, {label:'<span class="v1">k<sub>f</sub></span> forward', min:0.05, max:1, step:0.05, value:kf, color:H.colors.c1, onInput:function(v){ kf=v; }});
+    var sKr = H.slider(c, {label:'<span class="v2">k<sub>r</sub></span> reverse', min:0.05, max:1, step:0.05, value:kr, color:H.colors.c2, onInput:function(v){ kr=v; }});
+    var tOpen = H.toggle(c, {label:'System', options:[{value:false,label:'Closed'},{value:true,label:'Open (B escapes)'}], value:false, onChange:function(v){ open=v; }});
+    var tMode = H.toggle(c, {label:'Model', options:[{value:'dynamic',label:'Dynamic'},{value:'static',label:'Static'}], value:'dynamic', onChange:function(v){ mode=v; }});
+    H.button(c, '↺ Reset', function(){ kf = 0.35; kr = 0.35; open = false; mode = 'dynamic'; sKf.value = kf; sKr.value = kr; tOpen.value = false; tMode.value = 'dynamic'; reset(); });
     var ro = H.readout(root);
     var gr = timeGraph(root, H, {h:180, win:25, ylabel:'particles', series:[{label:'A', color:function(){return H.colors.c1;}},{label:'B', color:function(){return H.colors.c2;}}]});
     function hist(){ gr = gr; }

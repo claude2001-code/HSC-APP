@@ -155,6 +155,7 @@
     if (document.body.classList.contains('focus')) main.scrollTo({top:0, behavior:'auto'});
     else if (top && fresh) main.scrollTo({top:0, behavior:'auto'});
     else if (el){ main.style.scrollBehavior = fresh?'auto':'smooth'; el.scrollIntoView({block:'start'}); main.style.scrollBehavior=''; }
+    if (!fresh && el){ var xb = el.querySelector('.vis'); if (xb && xb._expRestart) xb._expRestart(); } /* re-opening a lesson restarts its live experiment */
     var a = nav.querySelector('.dp.active'); if (a && a.scrollIntoViewIfNeeded) a.scrollIntoViewIfNeeded();
     $('prevBtn').disabled = flat.indexOf(p) <= 0; $('nextBtn').disabled = flat.indexOf(p) >= flat.length-1;
   }
